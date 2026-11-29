@@ -58,6 +58,8 @@ done; echo
 1. Expect ten `415`s, then `429`. A spoofed header changed nothing.
 2. Within the hour, from another network (Azure Cloud Shell works), send one more junk upload. Expect `415`, not `429`. Different clients get different buckets, so the key is not a proxy address.
 
+The limits are in memory, so a scale to zero wipes them, and the first request after an idle spell can return `503` while the replica starts. Run step 2 promptly after step 1, and redo step 1 if `/health` was slow (a cold start) in between. Verified Nov 29.
+
 If step 1 never returns 429, ingress is passing the client's header through as the last entry: stop and fix `server/limits.py:client_ip` before the URL goes public.
 
 ## Logs

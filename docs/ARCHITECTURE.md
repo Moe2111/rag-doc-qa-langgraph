@@ -299,7 +299,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | Threads | `langgraph-checkpoint-postgres` | `PostgresSaver` |
 | File storage | boto3, v1's S3 bucket | New prefix |
 | HTTP | FastAPI + uvicorn, sync handlers | |
-| Rate limits | A sliding window per client IP in `server` (ADR-0018), keyed on the rightmost `X-Forwarded-For` entry added by ACA ingress (verify in T7) | Per replica; plus the global daily cap |
+| Rate limits | A sliding window per client IP in `server` (ADR-0018), keyed on the rightmost `X-Forwarded-For` entry added by ACA ingress (verified live in T7: spoofed entries don't change the bucket; another network gets its own) | Per replica and in memory, so a scale to zero resets them; the global daily cap lives in Postgres and is the hard ceiling |
 | Gates | ruff, pyright strict, pytest, import-linter | |
 | Tracing | LangSmith Developer (free) | |
 | Hosting | Azure Container Apps (consumption, Spain Central), image on GHCR | Min 0, max 2 replicas. The Students subscription's policy allows five regions, but Postgres Flexible Server refuses Germany West Central at create time (dry-run validation passes, so only a real create reveals it). Spain Central works for both Postgres and Container Apps and is the closest working region to the US-hosted model APIs |
@@ -465,7 +465,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 
 **Fri Nov 27** (top up the Anthropic balance before evals)
 - T5 HTTP layer: routes, errors, limits, daily cap, CORS, request IDs, JSON logs, sample-workspace admin key. Done when the server tests pass and `DOCQA_ADAPTERS=memory` serves the API.
-- T7 Deploy: Dockerfile, `bootstrap.sh`, `deploy-backend.yml`, `RUNBOOK.md`. Done when a merge to `main` deploys and `/ask` works live.
+- T7 Deploy: Dockerfile, `bootstrap.sh`, `deploy-backend.yml`, `RUNBOOK.md`. Done when a merge to `main` deploys and `/ask` works live. **Done Nov 29** (PR #9, #10): live `/ask` answered with a citation; `X-Forwarded-For` check passed.
 - T6 Evals (start): seed the sample workspace, golden set (draft → your review), runner, judges.
 
 **Sat Nov 28**
@@ -490,7 +490,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | Cold starts | Slow first request | Wake-up message; min 1 replica before a scheduled demo |
 | A LangChain release breaks the build | CI fails after an upgrade | `uv.lock`; `langgraph<2`; adapters |
 
-**Still open:** eval pass targets (set after the baseline) · the Day 0 Azure checks · ACA `X-Forwarded-For` behaviour (T7) · v1's exact refusal sentence (copy from `rag-doc-qa@8db1204` in T4).
+**Still open:** eval pass targets (set after the baseline) · the Day 0 Azure checks · v1's exact refusal sentence (copy from `rag-doc-qa@8db1204` in T4).
 
 ## Definition of done (Nov 28)
 

@@ -47,10 +47,10 @@ The answer carries citations, and the trace shows in LangSmith (`docqa-v2`) if t
 
 ```sh
 WS=$(python -c "import uuid; print(uuid.uuid4())")
-echo hello > junk.txt
+printf '\377\376junk' > junk.bin   # not PDF, not UTF-8: rejected with 415, nothing embedded or stored
 for i in $(seq 1 11); do
   curl -s -o /dev/null -w "%{http_code} " -H "X-Forwarded-For: 10.0.0.$i" \
-    -F "file=@junk.txt" $URL/v1/workspaces/$WS/documents
+    -F "file=@junk.bin" $URL/v1/workspaces/$WS/documents
 done; echo
 ```
 

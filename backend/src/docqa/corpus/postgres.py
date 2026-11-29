@@ -42,7 +42,11 @@ class PostgresChunkStore:
         with psycopg.connect(url, autocommit=True) as conn:
             for statement in _schema_statements():
                 conn.execute(statement)  # type: ignore[arg-type]  # whole-statement DDL, no params
-        pool: _Pool = ConnectionPool(url, min_size=1, configure=register_vector, open=False)
+        # max_size matches the checkpointer's pool: sync handlers run on a thread pool,
+        # so concurrent requests on one replica would queue behind a single connection.
+        pool: _Pool = ConnectionPool(
+            url, min_size=1, max_size=4, configure=register_vector, open=False
+        )
         pool.open()
         return cls(pool)
 

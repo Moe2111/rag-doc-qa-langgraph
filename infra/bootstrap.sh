@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+# One-time Azure setup for the DocQA v2 API (docs/ARCHITECTURE.md "Deployment", ADR-0010).
+# Safe to re-run: every step checks before it creates.
+#
+# Run it yourself, from the repo root, with the secrets in your shell (never committed):
+#
+#   set -a; source backend/.env; set +a
+#   export DOCQA_CORS_ORIGINS='["https://<your-app>.vercel.app"]'   # optional for now
+#   bash infra/bootstrap.sh
+#
+# Needs: az (logged in to the Students subscription), gh (logged in), jq.
+set -euo pipefail
+
+RESOURCE_GROUP=rg-docqa
+LOCATION=spaincentral
+ENVIRONMENT=cae-docqa
+APP=ca-docqa-api
+POSTGRES=psql-docqa-lang
+REPO=Moe2111/rag-doc-qa-langgraph
+DEPLOY_APP_NAME=gh-docqa-deploy
+# Placeholder until the first deploy-backend run pushes the real image. It listens on
+# port 80, not 8000, so this first revision reports unhealthy: expected.
+PLACEHOLDER_IMAGE=mcr.microsoft.com/k8s/quickstart:latest
+
+step() { printf '\n== %s\n' "$*"; }
+need() {
+  local missing=()
+  for name in "$@"; do [ -n "${!name:-}" ] || missing+=("$name"); done
+  if [ ${#missing[@]} -gt 0 ]; then
+    echo "Missing environment variables: ${missing[*]}" >&2
+    exit 1
+  fi
+}
+
+need ANTHROPIC_API_KEY VOYAGE_API_KEY DATABASE_URL AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY \
+  AWS_REGION S3_BUCKET
+case "$DATABASE_URL" in
+  *sslmode=require*) ;;
+  *) echo "DATABASE_URL must include sslmode=require" >&2; exit 1 ;;
+esac
+
+SUBSCRIPTION_ID=$(az account show --query id --output tsv)
+TENANT_ID=$(az account show --query tenantId --output tsv)
+echo "Subscription: $(az account show --query name --output tsv) ($SUBSCRIPTION_ID)"
+
+step "Resource group and Container Apps environment"
+az group create --name "$RESOURCE_GROUP" --location "$LOCATION" --output none
+if ! az containerapp env show --name "$ENVIRONMENT" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null; then
+  az containerapp env create --name "$ENVIRONMENT" --resource-group "$RESOURCE_GROUP" \
+    --location "$LOCATION" --logs-destination none --output none
+fi
+
+step "Postgres ($POSTGRES, created by hand on Day 0)"
+az postgres flexible-server show --name "$POSTGRES" --resource-group "$RESOURCE_GROUP" \
+  --query "{state:state,version:version,sku:sku.name}" --output tsv
+
+step "Admin key for the sample workspace"
+if [ -z "${DOCQA_ADMIN_KEY:-}" ]; then
+  DOCQA_ADMIN_KEY=$(openssl rand -hex 32)
+  echo "Generated DOCQA_ADMIN_KEY. Save it in your password manager now:"
+  echo "  $DOCQA_ADMIN_KEY"
+fi
+
+SECRETS=(
+  "anthropic-api-key=$ANTHROPIC_API_KEY"
+  "voyage-api-key=$VOYAGE_API_KEY"
+  "database-url=$DATABASE_URL"
+  "aws-access-key-id=$AWS_ACCESS_KEY_ID"
+  "aws-secret-access-key=$AWS_SECRET_ACCESS_KEY"
+  "docqa-admin-key=$DOCQA_ADMIN_KEY"
+)
+ENV_VARS=(
+  "DOCQA_ADAPTERS=live"
+  "ANTHROPIC_API_KEY=secretref:anthropic-api-key"
+  "VOYAGE_API_KEY=secretref:voyage-api-key"
+  "DATABASE_URL=secretref:database-url"
+  "AWS_ACCESS_KEY_ID=secretref:aws-access-key-id"
+  "AWS_SECRET_ACCESS_KEY=secretref:aws-secret-access-key"
+  "AWS_REGION=$AWS_REGION"
+  "S3_BUCKET=$S3_BUCKET"
+  "DOCQA_ADMIN_KEY=secretref:docqa-admin-key"
+  "DOCQA_CORS_ORIGINS=${DOCQA_CORS_ORIGINS:-[]}"
+)
+if [ -n "${DOCQA_SAMPLE_WORKSPACE:-}" ]; then
+  ENV_VARS+=("DOCQA_SAMPLE_WORKSPACE=$DOCQA_SAMPLE_WORKSPACE")
+fi
+if [ -n "${LANGSMITH_API_KEY:-}" ]; then
+  SECRETS+=("langsmith-api-key=$LANGSMITH_API_KEY")
+  ENV_VARS+=(
+    "LANGSMITH_TRACING=true"
+    "LANGSMITH_API_KEY=secretref:langsmith-api-key"
+    "LANGSMITH_PROJECT=${LANGSMITH_PROJECT:-docqa-v2}"
+  )
+fi
+
+step "Container app $APP (0.5 vCPU, 1 GiB, 0-2 replicas)"
+if ! az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null; then
+  az containerapp create --name "$APP" --resource-group "$RESOURCE_GROUP" \
+    --environment "$ENVIRONMENT" --image "$PLACEHOLDER_IMAGE" \
+    --ingress external --target-port 8000 \
+    --cpu 0.5 --memory 1Gi --min-replicas 0 --max-replicas 2 \
+    --secrets "${SECRETS[@]}" --env-vars "${ENV_VARS[@]}" --output none
+else
+  az containerapp secret set --name "$APP" --resource-group "$RESOURCE_GROUP" \
+    --secrets "${SECRETS[@]}" --output none
+  az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP" \
+    --set-env-vars "${ENV_VARS[@]}" --output none
+fi
+FQDN=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
+  --query properties.configuration.ingress.fqdn --output tsv)
+echo "URL: https://$FQDN"
+
+step "Postgres firewall: the app's outbound IPs (they can change; see RUNBOOK.md)"
+for ip in $(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
+  --query "properties.outboundIpAddresses[]" --output tsv); do
+  rule="aca-${ip//./-}"
+  az postgres flexible-server firewall-rule create --name "$POSTGRES" \
+    --resource-group "$RESOURCE_GROUP" --rule-name "$rule" \
+    --start-ip-address "$ip" --end-ip-address "$ip" --output none
+  echo "allowed $ip"
+done
+
+step "Deploy identity: OIDC federated credential for GitHub Actions (ADR-0010)"
+CLIENT_ID=$(az ad app list --display-name "$DEPLOY_APP_NAME" --query "[0].appId" --output tsv)
+if [ -z "$CLIENT_ID" ]; then
+  CLIENT_ID=$(az ad app create --display-name "$DEPLOY_APP_NAME" --query appId --output tsv)
+fi
+az ad sp show --id "$CLIENT_ID" --output none 2>/dev/null || az ad sp create --id "$CLIENT_ID" --output none
+SUBJECT="repo:$REPO:environment:production"
+if [ -z "$(az ad app federated-credential list --id "$CLIENT_ID" --query "[?subject=='$SUBJECT'].name" --output tsv)" ]; then
+  az ad app federated-credential create --id "$CLIENT_ID" --parameters "$(jq -n --arg s "$SUBJECT" \
+    '{name: "github-production", issuer: "https://token.actions.githubusercontent.com",
+      subject: $s, audiences: ["api://AzureADTokenExchange"]}')" --output none
+fi
+# Contributor on this resource group only: enough for `az containerapp update`.
+az role assignment create --assignee "$CLIENT_ID" --role Contributor \
+  --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RESOURCE_GROUP" --output none
+
+step "GitHub secrets for deploy-backend.yml"
+gh secret set AZURE_CLIENT_ID --repo "$REPO" --body "$CLIENT_ID"
+gh secret set AZURE_TENANT_ID --repo "$REPO" --body "$TENANT_ID"
+gh secret set AZURE_SUBSCRIPTION_ID --repo "$REPO" --body "$SUBSCRIPTION_ID"
+
+cat <<EOF
+
+Done. Next (RUNBOOK.md "First deploy"):
+  1. Merge the T7 PR (or run deploy-backend from the Actions tab).
+  2. Make the GHCR package public: https://github.com/users/Moe2111/packages/container/docqa-api/settings
+     The container app pulls without credentials, so the first deploy's revision fails until then.
+  3. curl https://$FQDN/health
+EOF

@@ -5,6 +5,7 @@
 # Run it yourself from the repo root. It reads the secrets from backend/.env (or the file
 # in ENV_FILE) without executing it; variables already set in your shell win.
 #
+#   bash infra/bootstrap.sh --check   # read-only preflight first
 #   bash infra/bootstrap.sh
 #   # from PowerShell: & "C:\Program Files\Git\bin\bash.exe" infra/bootstrap.sh
 #
@@ -63,6 +64,26 @@ esac
 SUBSCRIPTION_ID=$(az account show --query id --output tsv)
 TENANT_ID=$(az account show --query tenantId --output tsv)
 echo "Subscription: $(az account show --query name --output tsv) ($SUBSCRIPTION_ID)"
+
+if [ "${1:-}" = "--check" ]; then
+  # Read-only preflight: inputs, logins and what already exists. Prints no secret values.
+  echo "Required variables: all set; DATABASE_URL has sslmode=require"
+  for name in DOCQA_ADMIN_KEY DOCQA_SAMPLE_WORKSPACE DOCQA_CORS_ORIGINS LANGSMITH_API_KEY; do
+    if [ -n "${!name:-}" ]; then echo "  $name: set"; else echo "  $name: not set (optional)"; fi
+  done
+  gh auth status --hostname github.com >/dev/null 2>&1 && echo "gh: logged in" || echo "gh: NOT logged in"
+  gh repo view "$REPO" --json name >/dev/null 2>&1 && echo "repo $REPO: reachable" || echo "repo $REPO: NOT reachable"
+  command -v openssl >/dev/null && echo "openssl: found" || echo "openssl: NOT found"
+  az group show --name "$RESOURCE_GROUP" --output none 2>/dev/null && echo "$RESOURCE_GROUP: exists" || echo "$RESOURCE_GROUP: will be created"
+  az containerapp env show --name "$ENVIRONMENT" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null \
+    && echo "$ENVIRONMENT: exists" || echo "$ENVIRONMENT: will be created"
+  az postgres flexible-server show --name "$POSTGRES" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null \
+    && echo "$POSTGRES: exists" || echo "$POSTGRES: MISSING (create it by hand first)"
+  az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null \
+    && echo "$APP: exists (secrets and env vars will be updated)" || echo "$APP: will be created"
+  echo "Check only: nothing was changed."
+  exit 0
+fi
 
 step "Resource group and Container Apps environment"
 az group create --name "$RESOURCE_GROUP" --location "$LOCATION" --output none

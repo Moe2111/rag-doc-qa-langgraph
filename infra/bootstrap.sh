@@ -143,42 +143,51 @@ fi
 step "Container app $APP (0.5 vCPU, 1 GiB, 0-2 replicas)"
 current_image=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
   --query "properties.template.containers[0].image" --output tsv 2>/dev/null || true)
-case "$current_image" in
-  ghcr.io/*)
-    # Deployed: update secrets and settings, keep the running image.
-    az containerapp secret set --name "$APP" --resource-group "$RESOURCE_GROUP" \
-      --secrets "${SECRETS[@]}" --output none
-    az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP" \
-      --set-env-vars "${ENV_VARS[@]}" --output none
-    ;;
-  *)
-    # Missing, or only ever a placeholder (e.g. a failed earlier run): (re)create it.
-    # Updating a failed app re-provisions its old template, so delete instead. The URL
-    # comes from the app name, so it doesn't change.
-    if [ -n "$current_image" ]; then
-      echo "Replacing never-deployed app (image $current_image)"
-      az containerapp delete --name "$APP" --resource-group "$RESOURCE_GROUP" --yes --output none
-    fi
-    az containerapp create --name "$APP" --resource-group "$RESOURCE_GROUP" \
-      --environment "$ENVIRONMENT" --image "$PLACEHOLDER_IMAGE" \
-      --ingress external --target-port "$PLACEHOLDER_PORT" \
-      --cpu 0.5 --memory 1Gi --min-replicas 0 --max-replicas 2 \
-      --secrets "${SECRETS[@]}" --env-vars "${ENV_VARS[@]}" --output none
-    ;;
-esac
+app_state=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
+  --query "properties.provisioningState" --output tsv 2>/dev/null || true)
+if [ -n "${current_image:-}" ] && [ "$app_state" = "Failed" ] && [[ "$current_image" != ghcr.io/* ]]; then
+  # A failed first create: updating it re-provisions the broken template, so start over.
+  # The URL comes from the app name, so it doesn't change.
+  echo "Replacing never-deployed app in state Failed (image $current_image)"
+  az containerapp delete --name "$APP" --resource-group "$RESOURCE_GROUP" --yes --output none
+  current_image=""
+fi
+if [ -n "${current_image:-}" ]; then
+  # Exists: update secrets and settings, keep whatever image it runs.
+  az containerapp secret set --name "$APP" --resource-group "$RESOURCE_GROUP" \
+    --secrets "${SECRETS[@]}" --output none
+  az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP" \
+    --set-env-vars "${ENV_VARS[@]}" --output none
+else
+  az containerapp create --name "$APP" --resource-group "$RESOURCE_GROUP" \
+    --environment "$ENVIRONMENT" --image "$PLACEHOLDER_IMAGE" \
+    --ingress external --target-port "$PLACEHOLDER_PORT" \
+    --cpu 0.5 --memory 1Gi --min-replicas 0 --max-replicas 2 \
+    --secrets "${SECRETS[@]}" --env-vars "${ENV_VARS[@]}" --output none
+fi
 FQDN=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
   --query properties.configuration.ingress.fqdn --output tsv)
 echo "URL: https://$FQDN"
 
-step "Postgres firewall: the app's outbound IPs (they can change; see RUNBOOK.md)"
-for ip in $(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
-  --query "properties.outboundIpAddresses[]" --output tsv); do
-  rule="aca-${ip//./-}"
-  az postgres flexible-server firewall-rule create --name "$POSTGRES" \
-    --resource-group "$RESOURCE_GROUP" --rule-name "$rule" \
-    --start-ip-address "$ip" --end-ip-address "$ip" --output none
-  echo "allowed $ip"
-done
+step "Postgres firewall"
+# Consumption environments with workload profiles (like cae-docqa) don't report outbound
+# IPs, so this uses ARCHITECTURE.md's fallback: allow Azure services (0.0.0.0). It admits
+# any Azure customer's resources; TLS and the generated password still guard the server.
+outbound_ips=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
+  --query "properties.outboundIpAddresses[]" --output tsv 2>/dev/null || true)
+if [ -n "$outbound_ips" ]; then
+  for ip in $outbound_ips; do
+    az postgres flexible-server firewall-rule create --server-name "$POSTGRES" \
+      --resource-group "$RESOURCE_GROUP" --name "aca-${ip//./-}" \
+      --start-ip-address "$ip" --end-ip-address "$ip" --output none
+    echo "allowed $ip"
+  done
+else
+  az postgres flexible-server firewall-rule create --server-name "$POSTGRES" \
+    --resource-group "$RESOURCE_GROUP" --name AllowAllAzureServicesAndResourcesWithinAzureIps \
+    --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0 --output none
+  echo "no outbound IPs reported: allowed Azure services (see ARCHITECTURE.md Security caveat)"
+fi
 
 step "Deploy identity: OIDC federated credential for GitHub Actions (ADR-0010)"
 CLIENT_ID=$(az ad app list --display-name "$DEPLOY_APP_NAME" --query "[0].appId" --output tsv)

@@ -47,3 +47,35 @@ jobs:
       - run: uv run pyright
       - run: uv run lint-imports
       - run: uv run pytest -W error
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          load: true
+          tags: docqa-api:ci
+          build-args: DOCQA_VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test /health in memory mode
+        run: |
+          docker run -d --name api -p 8000:8000 -e DOCQA_ADAPTERS=memory docqa-api:ci
+          for attempt in $(seq 1 30); do
+            if body=$(curl --silent --fail http://localhost:8000/health); then
+              echo "$body"
+              test "$(echo "$body" | jq -r .version)" = "$GITHUB_SHA"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs api
+          exit 1
+      - name: The tokenizer is baked in (no network)
+        run: |
+          docker run --rm --network none docqa-api:ci \
+            python -c "from tokenizers import Tokenizer; Tokenizer.from_pretrained('MongoDB/voyage-4-lite')"

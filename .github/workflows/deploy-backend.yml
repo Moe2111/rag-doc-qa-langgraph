@@ -1,0 +1,87 @@
+name: deploy-backend
+
+# A merge to main that touches backend/ ships it (ADR-0010). Rollback: RUNBOOK.md.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write # push to GHCR
+  id-token: write # OIDC login to Azure
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false # never cancel a deploy halfway
+
+env:
+  IMAGE: ghcr.io/moe2111/docqa-api
+  RESOURCE_GROUP: rg-docqa
+  CONTAINER_APP: ca-docqa-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          build-args: DOCQA_VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Update the container app
+        run: |
+          # The bootstrap placeholder listens on 80; the API on 8000. A no-op after the first deploy.
+          az containerapp ingress update \
+            --name "$CONTAINER_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --target-port 8000 \
+            --output none
+          az containerapp update \
+            --name "$CONTAINER_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "$IMAGE:$GITHUB_SHA" \
+            --revision-suffix "${GITHUB_SHA::7}" \
+            --output none
+
+      - name: Smoke test /health
+        run: |
+          fqdn=$(az containerapp show --name "$CONTAINER_APP" --resource-group "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn --output tsv)
+          # Min replicas is 0, so the first request also waits for a cold start.
+          for attempt in $(seq 1 30); do
+            body=$(curl --silent --max-time 20 "https://$fqdn/health" || true)
+            if [ "$(echo "$body" | jq -r '.version // empty' 2>/dev/null)" = "$GITHUB_SHA" ]; then
+              echo "live: $body"
+              exit 0
+            fi
+            echo "attempt $attempt: ${body:-no response}"
+            sleep 10
+          done
+          echo "::error::/health did not report version $GITHUB_SHA"
+          exit 1

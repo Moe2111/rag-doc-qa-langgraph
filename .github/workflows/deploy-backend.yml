@@ -66,8 +66,8 @@ jobs:
             --name "$CONTAINER_APP" \
             --resource-group "$RESOURCE_GROUP" \
             --image "$IMAGE:$GITHUB_SHA" \
-            --revision-suffix "${GITHUB_SHA::7}" \
             --output none
+          # No --revision-suffix: express environments reject it. The image tag carries the SHA.
 
       - name: Smoke test /health
         run: |

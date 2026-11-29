@@ -9,7 +9,7 @@ How the API is deployed, checked and rolled back. The design is in `ARCHITECTURE
 | Container app | `ca-docqa-api` (0.5 vCPU, 1 GiB, 0–2 replicas, port 8000) |
 | Postgres | `psql-docqa-lang`, B1MS, PostgreSQL 18, database `docqa` |
 | Image | `ghcr.io/moe2111/docqa-api:<commit SHA>` |
-| Deploy identity | App registration `gh-docqa-deploy`, OIDC, subject `repo:Moe2111/rag-doc-qa-langgraph:environment:production`, Contributor on `rg-docqa` |
+| Deploy identity | App registration `gh-docqa-deploy`, OIDC, subjects `repo:Moe2111/rag-doc-qa-langgraph:environment:production` and the ID form GitHub sends, `repo:Moe2111@54471220/rag-doc-qa-langgraph@1472086867:environment:production`, Contributor on `rg-docqa` |
 
 ## First deploy (once)
 
@@ -71,7 +71,7 @@ Lines are JSON with `request_id`, which matches the `X-Request-ID` response head
 
 ## Rollback
 
-Each deploy is a revision tagged with the commit SHA. Point the app back at the previous image:
+Each deploy is a new revision running the image tagged with the commit SHA (the express environment doesn't allow revision suffixes, so revision names are generated). Point the app back at the previous image:
 
 ```sh
 az containerapp revision list -n ca-docqa-api -g rg-docqa --query "[].{name:name,image:properties.template.containers[0].image,active:properties.active}" -o table

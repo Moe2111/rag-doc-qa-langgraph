@@ -195,11 +195,20 @@ if [ -z "$CLIENT_ID" ]; then
   CLIENT_ID=$(az ad app create --display-name "$DEPLOY_APP_NAME" --query appId --output tsv)
 fi
 az ad sp show --id "$CLIENT_ID" --output none 2>/dev/null || az ad sp create --id "$CLIENT_ID" --output none
-SUBJECT="repo:$REPO:environment:production"
-if [ -z "$(az ad app federated-credential list --id "$CLIENT_ID" --query "[?subject=='$SUBJECT'].name" --output tsv)" ]; then
-  az ad app federated-credential create --id "$CLIENT_ID" --output none --parameters \
-    "{\"name\": \"github-production\", \"issuer\": \"https://token.actions.githubusercontent.com\", \"subject\": \"$SUBJECT\", \"audiences\": [\"api://AzureADTokenExchange\"]}"
-fi
+# GitHub may send either subject format: the classic one, or one with immutable owner and
+# repo IDs (repo:Owner@123/name@456:...), which this repo uses. Register both.
+OWNER_ID=$(gh api "repos/$REPO" --jq .owner.id)
+REPO_ID=$(gh api "repos/$REPO" --jq .id)
+add_subject() {
+  local name=$1 subject=$2
+  if [ -z "$(az ad app federated-credential list --id "$CLIENT_ID" --query "[?subject=='$subject'].name" --output tsv)" ]; then
+    az ad app federated-credential create --id "$CLIENT_ID" --output none --parameters \
+      "{\"name\": \"$name\", \"issuer\": \"https://token.actions.githubusercontent.com\", \"subject\": \"$subject\", \"audiences\": [\"api://AzureADTokenExchange\"]}"
+  fi
+  echo "federated subject: $subject"
+}
+add_subject github-production "repo:$REPO:environment:production"
+add_subject github-production-ids "repo:${REPO%%/*}@$OWNER_ID/${REPO#*/}@$REPO_ID:environment:production"
 # Contributor on this resource group only: enough for `az containerapp update`.
 az role assignment create --assignee "$CLIENT_ID" --role Contributor \
   --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RESOURCE_GROUP" --output none

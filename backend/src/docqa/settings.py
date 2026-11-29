@@ -1,8 +1,9 @@
 """Configuration. The only module that reads environment variables (ADR-0008)."""
 
 from typing import Literal, Self
+from uuid import UUID
 
-from pydantic import SecretStr, model_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Effort = Literal["low", "medium", "high", "max"]
@@ -43,11 +44,17 @@ class Settings(BaseSettings):
     docqa_daily_question_cap: int = 100
 
     # Server
-    docqa_sample_workspace: str | None = None
+    docqa_sample_workspace: UUID | None = None  # read-only unless X-Admin-Key matches
     docqa_admin_key: SecretStr | None = None
     docqa_cors_origins: list[str] = []
     docqa_adapters: Literal["live", "memory"] = "live"
     docqa_version: str = "dev"
+
+    @field_validator("docqa_sample_workspace", "docqa_admin_key", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        """`DOCQA_ADMIN_KEY=` in a .env file means unset, not an empty key."""
+        return None if isinstance(value, str) and not value.strip() else value
 
     @model_validator(mode="after")
     def _live_needs_secrets(self) -> Self:

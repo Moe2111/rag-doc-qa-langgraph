@@ -5,6 +5,7 @@ workspace can never reach another's thread (ADR-0009).
 """
 
 import uuid
+from collections.abc import Mapping
 
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
@@ -32,12 +33,17 @@ class Answerer:
             corpus, models, checkpointer, top_k=top_k, max_rewrites=max_rewrites
         )
 
-    def ask(self, request: AskRequest) -> Answer:
-        """Raises ThreadNotFound for a thread_id with no checkpoint in this workspace."""
+    def ask(self, request: AskRequest, *, metadata: Mapping[str, str] | None = None) -> Answer:
+        """Raises ThreadNotFound for a thread_id with no checkpoint in this workspace.
+        `metadata` (e.g. request_id, version) is added to the trace's run metadata."""
         thread_id = request.thread_id or str(uuid.uuid4())
         config: RunnableConfig = {
             "configurable": {"thread_id": f"{request.workspace}/{thread_id}"},
-            "metadata": {"workspace_id": request.workspace, "thread_id": thread_id},
+            "metadata": {
+                **(metadata or {}),
+                "workspace_id": request.workspace,
+                "thread_id": thread_id,
+            },
         }
         if request.thread_id is not None and self._checkpointer.get_tuple(config) is None:
             raise ThreadNotFound(thread_id)

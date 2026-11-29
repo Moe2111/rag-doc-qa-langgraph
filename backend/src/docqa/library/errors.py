@@ -16,3 +16,7 @@ class NoTextFound(Exception):
 
 class WorkspaceFull(Exception):
     """A new document would exceed the per-workspace document limit (409)."""
+
+
+class DocumentNotFound(Exception):
+    """No document with this ID in the workspace (404)."""

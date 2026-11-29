@@ -25,3 +25,10 @@ def test_secrets_are_not_printed() -> None:
     )
 
     assert "sk-secret" not in repr(settings)
+
+
+@pytest.mark.parametrize("name", ["docqa_admin_key", "docqa_sample_workspace"])
+def test_a_blank_server_setting_counts_as_unset(name: str) -> None:
+    settings = Settings.model_validate({"docqa_adapters": "memory", name: ""})
+
+    assert getattr(settings, name) is None

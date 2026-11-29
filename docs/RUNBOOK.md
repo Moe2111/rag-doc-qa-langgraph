@@ -71,7 +71,7 @@ Lines are JSON with `request_id`, which matches the `X-Request-ID` response head
 
 ## Rollback
 
-Each deploy is a revision tagged with the commit SHA. Point the app back at the previous image:
+Each deploy is a new revision running the image tagged with the commit SHA (the express environment doesn't allow revision suffixes, so revision names are generated). Point the app back at the previous image:
 
 ```sh
 az containerapp revision list -n ca-docqa-api -g rg-docqa --query "[].{name:name,image:properties.template.containers[0].image,active:properties.active}" -o table

@@ -86,7 +86,11 @@ if [ "${1:-}" = "--check" ]; then
 fi
 
 step "Resource group and Container Apps environment"
-az group create --name "$RESOURCE_GROUP" --location "$LOCATION" --output none
+# The existing group's metadata lives in germanywestcentral (made before the region moved);
+# its resources are in spaincentral. A group's location doesn't constrain its resources.
+if ! az group show --name "$RESOURCE_GROUP" --output none 2>/dev/null; then
+  az group create --name "$RESOURCE_GROUP" --location "$LOCATION" --output none
+fi
 if ! az containerapp env show --name "$ENVIRONMENT" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null; then
   az containerapp env create --name "$ENVIRONMENT" --resource-group "$RESOURCE_GROUP" \
     --location "$LOCATION" --logs-destination none --output none

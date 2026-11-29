@@ -4,7 +4,7 @@ How the API is deployed, checked and rolled back. The design is in `ARCHITECTURE
 
 | Thing | Name |
 | --- | --- |
-| Resource group | `rg-docqa` (Spain Central) |
+| Resource group | `rg-docqa` (metadata in Germany West Central; every resource in Spain Central) |
 | Container Apps environment | `cae-docqa` (no log destination; use log streaming) |
 | Container app | `ca-docqa-api` (0.5 vCPU, 1 GiB, 0–2 replicas, port 8000) |
 | Postgres | `psql-docqa-lang`, B1MS, PostgreSQL 18, database `docqa` |

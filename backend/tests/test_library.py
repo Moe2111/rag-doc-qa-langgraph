@@ -12,6 +12,7 @@ from pypdf.generic import ContentStream, DictionaryObject, NameObject
 from docqa.corpus import Corpus, MemoryChunkStore
 from docqa.domain import Chunk, DocumentId, DocumentInfo, Passage, Upload, WorkspaceId
 from docqa.library import (
+    DocumentNotFound,
     FileTooLarge,
     Library,
     MemoryBlobStore,
@@ -271,12 +272,11 @@ def test_remove_deletes_chunks_row_and_original() -> None:
     assert len(blobs.objects) == 1
 
 
-def test_remove_of_unknown_document_is_a_no_op() -> None:
+def test_remove_of_unknown_document_raises_document_not_found() -> None:
     library, _, _ = _library()
 
-    library.remove(WS, DocumentId("0123456789abcdef"))
-
-    assert library.list(WS) == []
+    with pytest.raises(DocumentNotFound):
+        library.remove(WS, DocumentId("0123456789abcdef"))
 
 
 def _fill(library: Library, ws: WorkspaceId = WS) -> None:

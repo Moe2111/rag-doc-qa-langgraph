@@ -1,16 +1,36 @@
 """Composition root: the only place that picks adapters and imports vendor SDKs (ADR-0008)."""
 
 import os
+from typing import Any, cast
 
+import anthropic
+import boto3  # pyright: ignore[reportMissingTypeStubs]  # boto3 ships no type stubs
+import voyageai.error
 from fastapi import FastAPI
 from langchain_anthropic import ChatAnthropic
 from langchain_core.embeddings import DeterministicFakeEmbedding, Embeddings
 from langchain_voyageai import VoyageAIEmbeddings
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.postgres import PostgresSaver
+from psycopg import Connection
+from psycopg.rows import DictRow, dict_row
+from psycopg_pool import ConnectionPool
 from pydantic import SecretStr
 
-from docqa.answering import ClaudeModels
-from docqa.server import Services, create_app
+from docqa.answering import Answerer, ClaudeModels, Models, OfflineModels
+from docqa.corpus import ChunkStore, Corpus, MemoryChunkStore, PostgresChunkStore
+from docqa.domain import WorkspaceId
+from docqa.library import BlobStore, Library, MemoryBlobStore, S3BlobStore
+from docqa.quota import MemoryQuotaStore, PostgresQuotaStore, Quota, QuotaStore
+from docqa.server import Services, configure_logging, create_app
 from docqa.settings import Settings
+
+MAX_UPLOAD_BYTES = 10_000_000
+MAX_DOCUMENTS = 20
+
+# Vendor errors the server answers with 502 upstream_unavailable.
+UPSTREAM_ERRORS: tuple[type[Exception], ...] = (anthropic.APIError, voyageai.error.VoyageError)
 
 
 def _required(secret: SecretStr | None, name: str) -> SecretStr:
@@ -63,10 +83,88 @@ def build_models(settings: Settings) -> ClaudeModels:
     return ClaudeModels(writer=writer, small=small)
 
 
+def build_checkpointer(database_url: str) -> PostgresSaver:
+    """PostgresSaver over its own small pool, with the connection settings
+    PostgresSaver.from_conn_string uses. setup() creates its tables."""
+    pool: ConnectionPool[Connection[DictRow]] = ConnectionPool(
+        database_url,
+        min_size=1,
+        max_size=4,
+        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+        open=False,
+    )
+    pool.open()
+    saver = PostgresSaver(pool)
+    saver.setup()
+    return saver
+
+
+def build_blobs(settings: Settings) -> BlobStore:
+    if settings.docqa_adapters == "memory":
+        return MemoryBlobStore()
+    if not (settings.s3_bucket and settings.aws_region):
+        raise ValueError("DOCQA_ADAPTERS=live needs S3_BUCKET and AWS_REGION for originals")
+    # boto3 is untyped; S3BlobStore's S3Client protocol names the two calls it uses.
+    client = cast(
+        Any,
+        boto3.client(  # pyright: ignore[reportUnknownMemberType]  # boto3 ships no types
+            "s3",
+            region_name=settings.aws_region,
+            aws_access_key_id=_secret_or_none(settings.aws_access_key_id),
+            aws_secret_access_key=_secret_or_none(settings.aws_secret_access_key),
+        ),
+    )
+    return S3BlobStore(client, settings.s3_bucket)
+
+
+def _secret_or_none(secret: SecretStr | None) -> str | None:
+    """None lets boto3 fall back to its default credential chain."""
+    return secret.get_secret_value() if secret is not None else None
+
+
 def build_services(settings: Settings) -> Services:
-    return Services(version=settings.docqa_version)
+    """Every adapter for DOCQA_ADAPTERS: memory needs no network and no keys."""
+    store: ChunkStore
+    quota_store: QuotaStore
+    checkpointer: BaseCheckpointSaver[str]
+    models: Models
+    if settings.docqa_adapters == "memory":
+        store, quota_store, checkpointer = MemoryChunkStore(), MemoryQuotaStore(), InMemorySaver()
+        models = OfflineModels()
+    else:
+        url = _required(settings.database_url, "DATABASE_URL").get_secret_value()
+        store = PostgresChunkStore.connect(url)  # applies schema.sql first (ADR-0015)
+        quota_store = PostgresQuotaStore.connect(url)
+        checkpointer = build_checkpointer(url)
+        models = build_models(settings)
+
+    corpus = Corpus(store, build_embeddings(settings))
+    library = Library(
+        corpus, build_blobs(settings), max_bytes=MAX_UPLOAD_BYTES, max_documents=MAX_DOCUMENTS
+    )
+    answerer = Answerer(
+        corpus,
+        models,
+        checkpointer,
+        top_k=settings.docqa_top_k,
+        max_rewrites=settings.docqa_max_rewrites,
+    )
+    sample = settings.docqa_sample_workspace
+    return Services(
+        version=settings.docqa_version,
+        library=library,
+        answerer=answerer,
+        quota=Quota(quota_store, settings.docqa_daily_question_cap),
+        sample_workspace=WorkspaceId(str(sample)) if sample is not None else None,
+        admin_key=settings.docqa_admin_key,
+        cors_origins=settings.docqa_cors_origins,
+        upstream_errors=UPSTREAM_ERRORS,
+    )
 
 
 def app_from_env() -> FastAPI:
     """Uvicorn factory: `uvicorn --factory docqa.wiring:app_from_env`."""
-    return create_app(build_services(Settings()))
+    settings = Settings()
+    configure_logging()
+    configure_tracing(settings)
+    return create_app(build_services(settings))

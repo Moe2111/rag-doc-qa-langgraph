@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from docqa.corpus import Corpus
 from docqa.domain import DocumentId, DocumentInfo, Upload, WorkspaceId
 from docqa.library.blobs import BlobStore
-from docqa.library.errors import FileTooLarge, NoTextFound, WorkspaceFull
+from docqa.library.errors import DocumentNotFound, FileTooLarge, NoTextFound, WorkspaceFull
 from docqa.library.loading import classify, load
 from docqa.library.splitting import split
 
@@ -71,13 +71,18 @@ class Library:
         self._corpus.put_document(ws, info, chunks)
         return info
 
+    @property
+    def max_bytes(self) -> int:
+        """The per-file limit; the server sizes its request-body limit from it."""
+        return self._max_bytes
+
     def list(self, ws: WorkspaceId) -> list[DocumentInfo]:
         return self._corpus.list_documents(ws)
 
     def remove(self, ws: WorkspaceId, doc: DocumentId) -> None:
-        """Remove a document's row, chunks and original. A missing document is a no-op."""
+        """Remove a document's row, chunks and original. Raises DocumentNotFound."""
         info = self._corpus.find_document(ws, doc)
         if info is None:
-            return
+            raise DocumentNotFound(doc)
         self._corpus.delete_document(ws, doc)
         self._blobs.delete(ws, doc, info.name)

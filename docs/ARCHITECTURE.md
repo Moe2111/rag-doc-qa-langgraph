@@ -276,14 +276,14 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | Method and path | Request | Success | Errors |
 | --- | --- | --- | --- |
 | `GET /health` | none | 200 `{status, version}` | none |
-| `POST /v1/workspaces/{ws}/documents` | multipart `file` | 201 `DocumentInfo` | 400, 413, 415, 422 no text, 409 workspace full, 403 sample workspace without admin key |
+| `POST /v1/workspaces/{ws}/documents` | multipart `file` | 201 `DocumentInfo` | 400 `invalid_file_name`, 413 `payload_too_large` / `file_too_large`, 415, 422 `no_text_found`, 409 `workspace_full`, 403 `sample_workspace_read_only` without `X-Admin-Key`, 429 `rate_limited` |
 | `GET /v1/workspaces/{ws}/documents` | none | 200 `{documents}` | none |
-| `DELETE /v1/workspaces/{ws}/documents/{document_id}` | none | 204 | 404, 403 sample workspace |
-| `POST /v1/workspaces/{ws}/ask` | `{question, thread_id?, document_ids?}` | 200 `Answer` | 422, 404 `thread_not_found`, 429 `rate_limited` / `daily_limit_reached`, 502 |
+| `DELETE /v1/workspaces/{ws}/documents/{document_id}` | none | 204 | 404 `document_not_found`, 403 `sample_workspace_read_only` |
+| `POST /v1/workspaces/{ws}/ask` | `{question, thread_id?, document_ids?}` | 200 `Answer` | 422, 404 `thread_not_found`, 429 `rate_limited` / `daily_limit_reached`, 502 `upstream_unavailable` |
 
-`ws` must be a UUID4 (422 otherwise). On `404 thread_not_found`, the UI says the conversation expired and resends without `thread_id`.
+`ws` must be a UUID4 (422 `invalid_workspace` otherwise) and is canonicalized to lowercase. On `404 thread_not_found`, the UI says the conversation expired and resends without `thread_id`.
 
-**Errors:** `{"error": {"code", "message", "request_id"}}` everywhere; 5xx bodies carry no internal detail.
+**Errors:** `{"error": {"code", "message", "request_id"}}` everywhere, and every response carries an `X-Request-ID` header; 5xx bodies carry no internal detail. The full code list is in ADR-0018.
 
 ## Tech stack and configuration
 
@@ -299,7 +299,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | Threads | `langgraph-checkpoint-postgres` | `PostgresSaver` |
 | File storage | boto3, v1's S3 bucket | New prefix |
 | HTTP | FastAPI + uvicorn, sync handlers | |
-| Rate limits | `slowapi`, keyed on the client IP from the rightmost `X-Forwarded-For` entry added by ACA ingress (verify in T5) | Plus the global daily cap |
+| Rate limits | A sliding window per client IP in `server` (ADR-0018), keyed on the rightmost `X-Forwarded-For` entry added by ACA ingress (verify in T7) | Per replica; plus the global daily cap |
 | Gates | ruff, pyright strict, pytest, import-linter | |
 | Tracing | LangSmith Developer (free) | |
 | Hosting | Azure Container Apps (consumption, Spain Central), image on GHCR | Min 0, max 2 replicas. The Students subscription's policy allows five regions, but Postgres Flexible Server refuses Germany West Central at create time (dry-run validation passes, so only a real create reveals it). Spain Central works for both Postgres and Container Apps and is the closest working region to the US-hosted model APIs |
@@ -413,6 +413,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | 0015 | One idempotent `schema.sql` at startup | Alembic once the schema starts changing |
 | 0016 | Cost controls: prepaid balance with no auto-reload, 100 questions/day global cap, effort settings, Sonnet `low` judge | Raise the cap when the balance allows |
 | 0017 | Document names are NFC-normalized before hashing into `document_id` | One visible name is one document on every OS; other name variants stay distinct |
+| 0018 | HTTP error codes are contract; canonical workspace IDs; body and per-IP limits in `server` | Rate limits are per replica; trusting `X-Forwarded-For` needs the ACA proxy |
 
 ## Glossary
 
@@ -489,7 +490,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | Cold starts | Slow first request | Wake-up message; min 1 replica before a scheduled demo |
 | A LangChain release breaks the build | CI fails after an upgrade | `uv.lock`; `langgraph<2`; adapters |
 
-**Still open:** eval pass targets (set after the baseline) · the Day 0 Azure checks · ACA `X-Forwarded-For` behaviour (T5) · v1's exact refusal sentence (copy from `rag-doc-qa@8db1204` in T4).
+**Still open:** eval pass targets (set after the baseline) · the Day 0 Azure checks · ACA `X-Forwarded-For` behaviour (T7) · v1's exact refusal sentence (copy from `rag-doc-qa@8db1204` in T4).
 
 ## Definition of done (Nov 28)
 

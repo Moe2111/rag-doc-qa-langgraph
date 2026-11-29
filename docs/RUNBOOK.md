@@ -13,12 +13,13 @@ How the API is deployed, checked and rolled back. The design is in `ARCHITECTURE
 
 ## First deploy (once)
 
-1. Load the secrets into your shell and run the bootstrap. It creates the container app with a placeholder image, opens the Postgres firewall to the app's outbound IPs, sets up the OIDC deploy identity and writes the three `AZURE_*` GitHub secrets:
+1. Run the bootstrap from the repo root. It reads the secrets from `backend/.env` without executing the file, creates the container app with a placeholder image, opens the Postgres firewall to the app's outbound IPs, sets up the OIDC deploy identity and writes the three `AZURE_*` GitHub secrets:
 
-   ```sh
-   set -a; source backend/.env; set +a
-   bash infra/bootstrap.sh
+   ```powershell
+   & "C:\Program Files\Git\bin\bash.exe" infra/bootstrap.sh    # PowerShell
    ```
+
+   From Git Bash, `bash infra/bootstrap.sh`. Plain `bash` in PowerShell may start WSL instead, which has no `az` login.
 
    If `DOCQA_ADMIN_KEY` isn't set, the script generates one and prints it once. Save it.
 2. Merge to `main` (or run **deploy-backend** from the Actions tab). The first run pushes the image and then fails at the update or smoke step, because the new GHCR package is private.

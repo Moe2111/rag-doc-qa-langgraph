@@ -2,14 +2,35 @@
 # One-time Azure setup for the DocQA v2 API (docs/ARCHITECTURE.md "Deployment", ADR-0010).
 # Safe to re-run: every step checks before it creates.
 #
-# Run it yourself, from the repo root, with the secrets in your shell (never committed):
+# Run it yourself from the repo root. It reads the secrets from backend/.env (or the file
+# in ENV_FILE) without executing it; variables already set in your shell win.
 #
-#   set -a; source backend/.env; set +a
-#   export DOCQA_CORS_ORIGINS='["https://<your-app>.vercel.app"]'   # optional for now
 #   bash infra/bootstrap.sh
+#   # from PowerShell: & "C:\Program Files\Git\bin\bash.exe" infra/bootstrap.sh
 #
-# Needs: az (logged in to the Students subscription), gh (logged in), jq.
+# Optional: DOCQA_CORS_ORIGINS='["https://<your-app>.vercel.app"]', DOCQA_SAMPLE_WORKSPACE,
+# DOCQA_ADMIN_KEY (generated if unset).
+# Needs: az (logged in to the Students subscription), gh (logged in), openssl.
 set -euo pipefail
+
+# Git Bash on Windows: don't rewrite /subscriptions/... into a Windows path, and drop the
+# \r that az.cmd puts on each output line.
+export MSYS_NO_PATHCONV=1
+az() { command az "$@" | tr -d '\r'; }
+
+ENV_FILE=${ENV_FILE:-backend/.env}
+if [ -f "$ENV_FILE" ]; then
+  # KEY=VALUE lines only; CRLF, comments and surrounding quotes are stripped. Never `source`d,
+  # so characters like & or $ in a value stay literal.
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]] || continue
+    key=${BASH_REMATCH[2]}
+    value=${BASH_REMATCH[3]}
+    if [[ "$value" =~ ^\"(.*)\"$ || "$value" =~ ^\'(.*)\'$ ]]; then value=${BASH_REMATCH[1]}; fi
+    [ -n "${!key:-}" ] || export "$key=$value"
+  done < "$ENV_FILE"
+fi
 
 RESOURCE_GROUP=rg-docqa
 LOCATION=spaincentral
@@ -128,9 +149,8 @@ fi
 az ad sp show --id "$CLIENT_ID" --output none 2>/dev/null || az ad sp create --id "$CLIENT_ID" --output none
 SUBJECT="repo:$REPO:environment:production"
 if [ -z "$(az ad app federated-credential list --id "$CLIENT_ID" --query "[?subject=='$SUBJECT'].name" --output tsv)" ]; then
-  az ad app federated-credential create --id "$CLIENT_ID" --parameters "$(jq -n --arg s "$SUBJECT" \
-    '{name: "github-production", issuer: "https://token.actions.githubusercontent.com",
-      subject: $s, audiences: ["api://AzureADTokenExchange"]}')" --output none
+  az ad app federated-credential create --id "$CLIENT_ID" --output none --parameters \
+    "{\"name\": \"github-production\", \"issuer\": \"https://token.actions.githubusercontent.com\", \"subject\": \"$SUBJECT\", \"audiences\": [\"api://AzureADTokenExchange\"]}"
 fi
 # Contributor on this resource group only: enough for `az containerapp update`.
 az role assignment create --assignee "$CLIENT_ID" --role Contributor \

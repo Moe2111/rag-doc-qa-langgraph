@@ -56,6 +56,12 @@ jobs:
 
       - name: Update the container app
         run: |
+          # The bootstrap placeholder listens on 80; the API on 8000. A no-op after the first deploy.
+          az containerapp ingress update \
+            --name "$CONTAINER_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --target-port 8000 \
+            --output none
           az containerapp update \
             --name "$CONTAINER_APP" \
             --resource-group "$RESOURCE_GROUP" \

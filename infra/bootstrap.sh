@@ -41,8 +41,9 @@ POSTGRES=psql-docqa-lang
 REPO=Moe2111/rag-doc-qa-langgraph
 DEPLOY_APP_NAME=gh-docqa-deploy
 # Placeholder until the first deploy-backend run pushes the real image. It listens on
-# port 80, not 8000, so this first revision reports unhealthy: expected.
+# port 80; deploy-backend.yml moves ingress to 8000 when it ships the API.
 PLACEHOLDER_IMAGE=mcr.microsoft.com/k8se/quickstart:latest
+PLACEHOLDER_PORT=80
 
 step() { printf '\n== %s\n' "$*"; }
 need() {
@@ -143,7 +144,7 @@ step "Container app $APP (0.5 vCPU, 1 GiB, 0-2 replicas)"
 if ! az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null; then
   az containerapp create --name "$APP" --resource-group "$RESOURCE_GROUP" \
     --environment "$ENVIRONMENT" --image "$PLACEHOLDER_IMAGE" \
-    --ingress external --target-port 8000 \
+    --ingress external --target-port "$PLACEHOLDER_PORT" \
     --cpu 0.5 --memory 1Gi --min-replicas 0 --max-replicas 2 \
     --secrets "${SECRETS[@]}" --env-vars "${ENV_VARS[@]}" --output none
 else
@@ -155,7 +156,11 @@ else
     --query "properties.template.containers[0].image" --output tsv)
   case "$current_image" in
     ghcr.io/*) ;;
-    *) IMAGE_ARGS=(--image "$PLACEHOLDER_IMAGE") ;;
+    *)
+      IMAGE_ARGS=(--image "$PLACEHOLDER_IMAGE")
+      az containerapp ingress update --name "$APP" --resource-group "$RESOURCE_GROUP" \
+        --target-port "$PLACEHOLDER_PORT" --output none
+      ;;
   esac
   az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP" \
     "${IMAGE_ARGS[@]}" --set-env-vars "${ENV_VARS[@]}" --output none

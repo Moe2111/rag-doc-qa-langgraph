@@ -141,30 +141,24 @@ if [ -n "${LANGSMITH_API_KEY:-}" ]; then
 fi
 
 step "Container app $APP (0.5 vCPU, 1 GiB, 0-2 replicas)"
-if ! az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" --output none 2>/dev/null; then
-  az containerapp create --name "$APP" --resource-group "$RESOURCE_GROUP" \
-    --environment "$ENVIRONMENT" --image "$PLACEHOLDER_IMAGE" \
-    --ingress external --target-port "$PLACEHOLDER_PORT" \
-    --cpu 0.5 --memory 1Gi --min-replicas 0 --max-replicas 2 \
-    --secrets "${SECRETS[@]}" --env-vars "${ENV_VARS[@]}" --output none
-else
-  az containerapp secret set --name "$APP" --resource-group "$RESOURCE_GROUP" \
-    --secrets "${SECRETS[@]}" --output none
-  # Keep a deployed GHCR image; anything else (e.g. a failed first create) gets the placeholder.
-  IMAGE_ARGS=()
-  current_image=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
-    --query "properties.template.containers[0].image" --output tsv)
-  case "$current_image" in
-    ghcr.io/*) ;;
-    *)
-      IMAGE_ARGS=(--image "$PLACEHOLDER_IMAGE")
-      az containerapp ingress update --name "$APP" --resource-group "$RESOURCE_GROUP" \
-        --target-port "$PLACEHOLDER_PORT" --output none
-      ;;
-  esac
-  az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP" \
-    "${IMAGE_ARGS[@]}" --set-env-vars "${ENV_VARS[@]}" --output none
-fi
+current_image=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP"   --query "properties.template.containers[0].image" --output tsv 2>/dev/null || true)
+case "$current_image" in
+  ghcr.io/*)
+    # Deployed: update secrets and settings, keep the running image.
+    az containerapp secret set --name "$APP" --resource-group "$RESOURCE_GROUP"       --secrets "${SECRETS[@]}" --output none
+    az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP"       --set-env-vars "${ENV_VARS[@]}" --output none
+    ;;
+  *)
+    # Missing, or only ever a placeholder (e.g. a failed earlier run): (re)create it.
+    # Updating a failed app re-provisions its old template, so delete instead. The URL
+    # comes from the app name, so it doesn't change.
+    if [ -n "$current_image" ]; then
+      echo "Replacing never-deployed app (image $current_image)"
+      az containerapp delete --name "$APP" --resource-group "$RESOURCE_GROUP" --yes --output none
+    fi
+    az containerapp create --name "$APP" --resource-group "$RESOURCE_GROUP"       --environment "$ENVIRONMENT" --image "$PLACEHOLDER_IMAGE"       --ingress external --target-port "$PLACEHOLDER_PORT"       --cpu 0.5 --memory 1Gi --min-replicas 0 --max-replicas 2       --secrets "${SECRETS[@]}" --env-vars "${ENV_VARS[@]}" --output none
+    ;;
+esac
 FQDN=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
   --query properties.configuration.ingress.fqdn --output tsv)
 echo "URL: https://$FQDN"

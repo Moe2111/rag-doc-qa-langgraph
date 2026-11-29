@@ -88,5 +88,5 @@ Then revert the bad commit on `main`, so the next deploy doesn't bring it back.
 | Change a setting | `az containerapp update -n ca-docqa-api -g rg-docqa --set-env-vars DOCQA_DAILY_QUESTION_CAP=50` |
 | Warm for a demo | `az containerapp update -n ca-docqa-api -g rg-docqa --min-replicas 1`; set back to `0` afterwards |
 | Add the Vercel origin | `--set-env-vars 'DOCQA_CORS_ORIGINS=["https://<app>.vercel.app"]'` (a JSON list) |
-| Database refuses the app | Consumption outbound IPs can change. Re-run `infra/bootstrap.sh` (it adds the current IPs), or as a last resort allow Azure services; see the caveat in ARCHITECTURE.md "Security" |
+| Database refuses the app | The firewall allows Azure services (rule `AllowAllAzureServicesAndResourcesWithinAzureIps`), because `cae-docqa` reports no outbound IPs. Check the rule still exists: `az postgres flexible-server firewall-rule list -s psql-docqa-lang -g rg-docqa`. Re-running `infra/bootstrap.sh` restores it |
 | Take the API offline now | `az containerapp ingress disable -n ca-docqa-api -g rg-docqa`; `ingress enable --type external --target-port 8000` brings it back |

@@ -42,7 +42,7 @@ REPO=Moe2111/rag-doc-qa-langgraph
 DEPLOY_APP_NAME=gh-docqa-deploy
 # Placeholder until the first deploy-backend run pushes the real image. It listens on
 # port 80, not 8000, so this first revision reports unhealthy: expected.
-PLACEHOLDER_IMAGE=mcr.microsoft.com/k8s/quickstart:latest
+PLACEHOLDER_IMAGE=mcr.microsoft.com/k8se/quickstart:latest
 
 step() { printf '\n== %s\n' "$*"; }
 need() {
@@ -149,8 +149,16 @@ if ! az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" --out
 else
   az containerapp secret set --name "$APP" --resource-group "$RESOURCE_GROUP" \
     --secrets "${SECRETS[@]}" --output none
+  # Keep a deployed GHCR image; anything else (e.g. a failed first create) gets the placeholder.
+  IMAGE_ARGS=()
+  current_image=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
+    --query "properties.template.containers[0].image" --output tsv)
+  case "$current_image" in
+    ghcr.io/*) ;;
+    *) IMAGE_ARGS=(--image "$PLACEHOLDER_IMAGE") ;;
+  esac
   az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP" \
-    --set-env-vars "${ENV_VARS[@]}" --output none
+    "${IMAGE_ARGS[@]}" --set-env-vars "${ENV_VARS[@]}" --output none
 fi
 FQDN=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
   --query properties.configuration.ingress.fqdn --output tsv)

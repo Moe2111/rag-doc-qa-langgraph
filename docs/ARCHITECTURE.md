@@ -221,7 +221,9 @@ rag-doc-qa-langgraph/
 │   │   ├── quota/
 │   │   └── server/
 │   ├── tests/                    # through public interfaces; tests/contract/ hits Postgres
-│   └── evals/                    # golden.jsonl, run.py, judges.py, results/, RESULTS.md
+│   ├── scripts/                  # seed_sample.py (sample workspace), ingest.py, ask_live.py
+│   └── evals/                    # code: golden.py, scoring.py, judges.py, run.py
+├── evals/                        # data: corpus/, golden.jsonl, results/, RESULTS.md
 ├── frontend/                     # v1 page, ported
 ├── infra/bootstrap.sh
 ├── docs/ARCHITECTURE.md, GLOSSARY.md, adr/

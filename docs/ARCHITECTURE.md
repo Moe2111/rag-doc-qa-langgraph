@@ -53,7 +53,7 @@ DocQA v2 rebuilds rag-doc-qa as a Python service. LangChain handles ingestion, a
 
 **Non-functional requirements**
 
-- **Correctness:** refusal accuracy and citation validity measured by the eval set; targets set after the first baseline.
+- **Correctness:** refusal accuracy and citation validity measured by the eval set, against the pass targets in `evals/RESULTS.md` (set Nov 30 from the first baseline): refusal recall and faithfulness 100%, the rest just under the baseline.
 - **Testability:** unit tests run offline with no keys; the Postgres contract suite runs in CI against a service container, also with no keys.
 - **Type safety:** pyright strict and ruff pass with zero errors.
 - **Cost:** no fixed monthly cost beyond free tiers; model spend is hard-capped by a prepaid Anthropic balance (ADR-0016).
@@ -228,7 +228,7 @@ rag-doc-qa-langgraph/
 ├── infra/bootstrap.sh
 ├── docs/ARCHITECTURE.md, GLOSSARY.md, adr/
 ├── CODING_STANDARDS.md, RUNBOOK.md
-└── .github/workflows/            # ci.yml, deploy-backend.yml, evals.yml
+└── .github/workflows/            # ci.yml, deploy-backend.yml
 ```
 
 ## Data and API contracts
@@ -378,7 +378,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | --- | --- | --- |
 | `ci.yml` | Push and PR | The gates above |
 | `deploy-backend.yml` | Push to `main` touching `backend/` | Build, push to GHCR tagged with the commit SHA, Azure login, `az containerapp update`, smoke-test `/health` |
-| `evals.yml` | Manual | Evals in-process against the live Postgres and models; results uploaded as an artifact |
+| Evals (no workflow) | By hand | `uv run python -m evals.run` locally against the live Postgres and models. Not in Actions: a run spends credit, and the model keys stay out of GitHub (deploys use OIDC only) |
 | Vercel Git integration | Push and PR | Frontend deploys and preview URLs |
 
 **Azure (`infra/bootstrap.sh`, Spain Central; the API and Postgres must be in the same region):** `rg-docqa`, Container Apps environment `cae-docqa`, app `ca-docqa-api` (0.5 vCPU, 1 GiB, min 0 / max 2 replicas), and Postgres Flexible Server B1MS (32 GB, pgvector extension allow-listed).
@@ -449,14 +449,14 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 
 - [x] Grill the architecture; write this doc
 - [x] Install uv (Claude) and Docker Desktop (you)
-- [ ] `git init`, `.gitignore` (`.env`), create public repo `Moe2111/rag-doc-qa-langgraph`; first commit reviewed before pushing
+- [x] `git init`, `.gitignore` (`.env`), create public repo `Moe2111/rag-doc-qa-langgraph`; first commit reviewed before pushing
 - [x] Seed `docs/GLOSSARY.md` and `docs/adr/0001–0016` from this doc
 - [x] Azure region check: Students allows only uaenorth, polandcentral, spaincentral, germanywestcentral, austriaeast → Postgres refused Germany West Central at create time; Spain Central and Poland Central work → **Spain Central**. `cae-docqa` (Container Apps environment, no log destination) created there on Nov 25
 - [x] App registrations: allowed in the tenant, so OIDC deploys are viable
 - [x] Free Postgres offer: checked in the portal create flow before creating
 - [x] Provision Postgres: Azure B1MS in Spain Central, PostgreSQL 18.6, `vector` 0.8.7 enabled in database `docqa`, firewall = dev IP (Nov 25). CI uses the matching `pgvector/pgvector:0.8.7-pg18` image
-- [ ] Keys into `backend/.env`: Anthropic, Voyage and `DATABASE_URL` done; LangSmith and AWS still empty (needed by T3/T4)
-- [ ] Download the three sample documents
+- [x] Keys into `backend/.env`: Anthropic, Voyage and `DATABASE_URL`; LangSmith and AWS added for T3/T4 and set on the live app in T7
+- [x] Download the three sample documents (`evals/corpus/`)
 
 **Wed Nov 25 (evening):** T1 Scaffold and guardrails: uv project, settings, wiring stub, `/health`, ruff, pyright, pytest, import-linter, `ci.yml` with the pgvector service, `CODING_STANDARDS.md`. Done when CI is green.
 
@@ -492,7 +492,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | Cold starts | Slow first request | Wake-up message; min 1 replica before a scheduled demo |
 | A LangChain release breaks the build | CI fails after an upgrade | `uv.lock`; `langgraph<2`; adapters |
 
-**Still open:** eval pass targets (set after the baseline) · the Day 0 Azure checks · v1's exact refusal sentence (copy from `rag-doc-qa@8db1204` in T4).
+**Still open:** none of the sprint's items. Eval pass targets are in `evals/RESULTS.md` (Nov 30), the Day 0 Azure checks are done, and v1's refusal sentence was copied in T4. What remains is the phase 2 backlog and the post-sprint items below.
 
 ## Definition of done (Nov 28)
 

@@ -5,6 +5,24 @@ run against v2 and against v1 (`rag-doc-qa@8db1204`), both scored with the same 
 the same `claude-sonnet-5-5` judge (v1 through an adapter, `backend/evals/v1.py`, described
 below). See ARCHITECTURE.md, "Evals", for what each metric means.
 
+## Pass targets
+
+A change to prompts, models, chunking or `k` needs before/after numbers on its PR
+(CODING_STANDARDS.md), and the after-run must meet these. The two promises are hard floors; the
+rest sit a little under the v2 baseline, because one judge flip on 27 answerable questions moves
+a metric by about 4 points.
+
+| Metric | Target | Baseline |
+|---|---|---|
+| Errors | 0 | 0 |
+| Refusal recall (no answer to an unanswerable question) | 100% | 100% |
+| Faithfulness (no claim beyond the cited passages) | 100% | 100% |
+| Refusal precision | ≥ 85% | 87% |
+| Correctness | ≥ 75% | 78% |
+| Citation accuracy, page / document | ≥ 85% / 100% | 90% / 100% |
+| Latency p95 | ≤ 10 s | 7.2 s |
+| Each category | no more than one question below its baseline | see below |
+
 ## v2 vs v1 (2026-11-30)
 
 | Metric | v2 | v1 |

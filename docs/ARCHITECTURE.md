@@ -496,7 +496,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 
 ## Definition of done (Nov 28)
 
-- [ ] Live API with the sample workspace preloaded
+- [x] Live API with the sample workspace preloaded (Nov 30: seeded, read-only via DOCQA_SAMPLE_WORKSPACE)
 - [x] `RESULTS.md` with v2 and v1 baselines (Nov 30)
 - [x] README: pitch, diagrams, eval table, ADRs, honest limitations, local run instructions (Nov 30)
 - [x] Green CI badge (in the README)

@@ -1,8 +1,42 @@
 # Eval results
 
 The golden set (`evals/golden.jsonl`, 40 questions over the three PDFs in `evals/corpus/`)
-run in-process against the sample workspace with live adapters. See ARCHITECTURE.md, "Evals",
-for what each metric means and how it is scored.
+run against v2 and against v1 (`rag-doc-qa@8db1204`), both scored by the same code and the
+same `claude-sonnet-5-5` judge. See ARCHITECTURE.md, "Evals", for what each metric means.
+
+## v2 vs v1 (2026-11-30)
+
+| Metric | v2 | v1 |
+|---|---|---|
+| Refusal precision | **87%** | 76% |
+| Refusal recall | 100% | 100% |
+| Answered rate (answerable) | **93%** | 85% |
+| Correctness | **78%** | 67% |
+| Faithfulness (full cited passages) | 100% | n/a (no markers) |
+| Citation accuracy, page | 90% | n/a (no pages) |
+| Citation accuracy, document | **100%** | 96% |
+| Latency p50 / p95 | 5.2 s / **7.2 s** | **3.3 s** / 9.1 s |
+
+| Category (handled right) | n | v2 | v1 |
+|---|---|---|---|
+| single | 12 | 83% | 83% |
+| multi | 7 | 57% | 57% |
+| follow_up | 5 | **80%** | 20% |
+| filtered | 5 | 100% | 100% |
+| unanswerable_known | 6 | 100% | 100% |
+| unanswerable_obscure | 5 | 100% | 100% |
+
+- **Follow-ups are the clearest win** (80% vs 20%): v1 has no conversation memory, so "How
+  can the second one be mitigated?" reaches it with no referent. That was the limit v2 was
+  built to fix.
+- **Fewer false refusals** (2 vs 4 answerable questions refused) and higher correctness. Both
+  systems refused every unanswerable question.
+- **v2 can be checked**: every answer was judged faithful to its full cited passages and 90% of
+  citations land on a golden page. v1 names files in prose, so neither can be measured for it.
+- **v1 is faster at the median** (one model call against v2's grader, writer and checks); v2
+  has the tighter tail.
+- **Multi-part questions are the shared weak spot** (57% for both): the fix belongs in
+  retrieval, not the framework.
 
 ## v2, run 2026-11-30 (`results/v2-20261130T123143Z.json`)
 
@@ -67,3 +101,26 @@ Takeaways:
   the checkpoint on follow-ups, and that a future version will block this. They need to go
   into `allowed_msgpack_modules` before a LangGraph upgrade, or follow-ups will break.
 - The v1 baseline is not run yet; its comparison will use document-level citation accuracy.
+
+## v1 baseline, run 2026-11-30 (`results/v1-20261130T132723Z.json`)
+
+Setup: `rag-doc-qa@8db1204` unchanged (`claude-sonnet-5` writer, `voyage-3-lite` 512, top-k 4,
+1,500-character chunks), driven through its own `lib/` functions by `evals/v1/run_v1.mts`
+against a dedicated Pinecone index (`docqa-v1-eval`, 208 chunks), not the live demo's. S3 is
+skipped; v1 never reads it to answer. Scored by `backend/evals/v1.py`.
+
+How v1 is scored where it differs from v2:
+
+- **Refusals:** v1 often wraps "I don't know based on the documents provided" in explanation.
+  An answer counts as a refusal when it opens with that sentence, or is short and contains it,
+  or the judge finds it declines the question. Without the judge check, four declines that
+  explain what the documents do cover would count as answers. v2 needs no such check: it
+  returns the fixed sentence with `refused: true`.
+- **Citations:** the corpus file names an answer mentions, document level only.
+- **Follow-ups:** asked on their own, as a v1 user would have had to.
+- **Tokens:** not recorded; v1's `answerQuestion` does not return usage. The judge used 48k.
+
+v1's misses on answerable questions: refused `csf-gv-sc-04`, `rmf-risk-definition`,
+`rmf-go-no-go` and `follow-agency-permissions`; incomplete on `owasp-system-prompt-leakage`
+and `owasp-poisoning-entries`; and three follow-ups answered without the earlier turn
+(`follow-tiers-realtime`, `follow-gv-sc-category`, `follow-rmf-minor-versions`).

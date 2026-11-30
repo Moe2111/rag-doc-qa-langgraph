@@ -12,6 +12,7 @@ from evals.golden import GoldenItem, Source, load_golden
 from evals.judges import CitedPassage, Judge, Verdict
 from evals.run import full_passage, run_items, select
 from evals.scoring import CitedPage, Result, citations_correct, summarize
+from evals.v1 import cited_documents, is_refusal
 
 WS = WorkspaceId("00000000-0000-4000-8000-000000000001")
 LONG_TEXT = "The lighthouse keeper logged every storm. " * 40
@@ -178,3 +179,18 @@ def test_full_passage_recovers_the_whole_cited_chunk_from_its_snippet() -> None:
     assert (passage.n, passage.document, passage.page) == (citation.n, "a.txt", citation.page)
     assert len(passage.text) > len(citation.snippet)
     assert passage.text.startswith(citation.snippet)
+
+
+def test_v1_refusal_is_the_opening_sentence_or_a_short_answer_containing_it() -> None:
+    assert is_refusal("I don\N{RIGHT SINGLE QUOTATION MARK}t know based on the documents provided.")
+    assert is_refusal("The context is silent. I do not know based on the documents provided.")
+    long_partial = "Tiers describe rigor. " * 30 + "I don't know based on the documents provided."
+    assert not is_refusal(long_partial)
+
+
+def test_v1_citations_are_the_corpus_documents_the_answer_names() -> None:
+    names = {"a.pdf", "b.pdf", "c.pdf"}
+
+    cited = cited_documents("Per b.pdf and a.pdf (also b.pdf).", names)
+
+    assert cited == [CitedPage(document="b.pdf", page=None), CitedPage(document="a.pdf", page=None)]

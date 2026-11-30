@@ -1,0 +1,855 @@
+{
+  "run": "v1-20261130T132723Z.jsonl",
+  "system": "v1 rag-doc-qa@8db1204 (claude-sonnet-5, voyage-3-lite 512, top-k 4)",
+  "judge": "claude-sonnet-5-5 (low)",
+  "summary": {
+    "questions": 40,
+    "errors": 0,
+    "refusal_precision": 0.7647058823529411,
+    "refusal_recall": 1.0,
+    "answered_rate": 0.8518518518518519,
+    "citation_accuracy": null,
+    "citation_accuracy_document": 0.96,
+    "correctness": 0.6666666666666666,
+    "faithfulness": null,
+    "latency_p50": 3.33,
+    "latency_p95": 9.06,
+    "tokens": {},
+    "judge_tokens": {
+      "claude-sonnet-5-5": 47657
+    },
+    "by_category": {
+      "filtered": 1.0,
+      "follow_up": 0.2,
+      "multi": 0.5714285714285714,
+      "single": 0.8333333333333334,
+      "unanswerable_known": 1.0,
+      "unanswerable_obscure": 1.0
+    }
+  },
+  "results": [
+    {
+      "id": "csf-tiers",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "The four CSF Tiers are:\n\n1. **Partial (Tier 1)**\n2. **Risk Informed (Tier 2)**\n3. **Repeatable (Tier 3)**\n4. **Adaptive (Tier 4)**\n\nThese Tiers \"reflect an organization's practices for managing cybersecurity risk\" and \"describe a progression from informal, ad hoc responses to approaches that are agile, risk-informed, and continuously improving\" (source: nist-csf-2.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 4.35,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1337
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer lists all four Tiers correctly with matching numbering and adds a consistent description of what the Tiers represent, contradicting nothing in the reference.",
+      "error": null
+    },
+    {
+      "id": "csf-gv-sc-04",
+      "category": "single",
+      "expect": "answer",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context includes the list of CSF Categories (such as GV.SC - Cybersecurity Supply Chain Risk Management) but does not include the specific text of Subcategory GV.SC-04 (nist-csf-2.0.pdf).",
+      "citations": [],
+      "seconds": 2.41,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "csf-old-name",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "Before version 2.0, the Cybersecurity Framework was called the \"Framework for Improving Critical Infrastructure Cybersecurity.\" This title is no longer used for CSF 2.0 (source: nist-csf-2.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 1.65,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1153
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer gives the same title, \"Framework for Improving Critical Infrastructure Cybersecurity,\" and notes it is not used for CSF 2.0, matching the reference.",
+      "error": null
+    },
+    {
+      "id": "csf-numbering-gaps",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "According to nist-csf-2.0.pdf, \"the numbering of the Subcategories is intentionally not sequential; gaps in numbering indicate CSF 1.1 Subcategories that were relocated in CSF 2.0\" (source: nist-csf-2.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 2.55,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1221
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer states that the numbering is intentionally non-sequential and that gaps indicate CSF 1.1 Subcategories relocated in CSF 2.0, matching the reference.",
+      "error": null
+    },
+    {
+      "id": "rmf-risk-definition",
+      "category": "single",
+      "expect": "answer",
+      "refused": true,
+      "text": "Based on the provided context, the AI RMF does not directly give a standalone definition of \"risk\" itself, but it references risk *management* using a definition from ISO 31000:2018, describing it as activities \"to direct and control an organization with regard to risk\" (source: nist-ai-rmf-1.0.pdf).\n\nThe document does note that \"while risk management processes generally address negative impacts, this Framework offers approaches to minimize anticipated negative impacts of AI systems and identify opportunities to maximize positive impacts\" (source: nist-ai-rmf-1.0.pdf).\n\nI don't know the exact formal definition of \"risk\" itself based on the documents provided, as the context only includes the definition for \"risk management,\" not \"risk\" as a standalone term.",
+      "citations": [],
+      "seconds": 3.33,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 712
+      },
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "declined: The answer explicitly states it does not know the formal definition of \"risk\" from the documents, declining the core ask while only offering related material on risk management.",
+      "error": null
+    },
+    {
+      "id": "rmf-review-date",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "Based on the provided documents, NIST expects a formal review of the AI RMF, with formal input from the AI community, to take place **no later than 2028** (source: nist-ai-rmf-1.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 1.65,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1090
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer states the formal review is expected no later than 2028, matching the reference answer exactly, with no contradictions.",
+      "error": null
+    },
+    {
+      "id": "rmf-bias-categories",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "According to the NIST AI RMF 1.0, NIST has identified three major categories of AI bias to be considered and managed:\n\n1. **Systemic bias** \u2013 can be present in AI datasets, the organizational norms, practices, and processes across the AI lifecycle, and the broader society that uses AI systems.\n\n2. **Computational and statistical bias** \u2013 can be present in AI datasets and algorithmic processes, often stemming from systematic errors due to non-representative samples.\n\n3. **Human-cognitive bias** \u2013 relates to how an individual or group perceives AI system information to make a decision or fill in missing information, or how humans think about purposes and functions of an AI system; this is omnipresent in decision-making processes across the AI lifecycle and system use, including design, implementation, operation, and maintenance of AI.\n\nThe document notes that each of these can occur \"in the absence of prejudice, partiality, or discriminatory intent\" (source: nist-ai-rmf-1.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 3.83,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1612
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer names all three categories from the reference (systemic, computational and statistical, human-cognitive) with accurate descriptions and no contradictions.",
+      "error": null
+    },
+    {
+      "id": "rmf-base-characteristic",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "According to **nist-ai-rmf-1.0.pdf**, **Valid & Reliable** is described as a necessary condition of trustworthiness, serving as the base for all other trustworthiness characteristics (shown in Figure 4, \"Characteristics of trustworthy AI systems\").",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 1.97,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1215
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer correctly identifies Valid and Reliable as the necessary condition and base for the other characteristics, matching the reference's key fact; omitting the accountable/transparent note is a minor detail.",
+      "error": null
+    },
+    {
+      "id": "owasp-denial-of-wallet",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "Based on **owasp-llm-top10-2025.pdf**, a Denial of Wallet (DoW) attack is described under Example Attack Scenarios (Scenario #4) as follows:\n\n\"An attacker generates excessive operations to exploit the pay-per-use model of cloud-based AI services, causing unsustainable costs for the service provider.\" (source: owasp-llm-top10-2025.pdf)\n\nThis attack targets the billing/cost model of cloud-based AI services rather than the system's availability directly\u2014by triggering a high volume of operations, the attacker drives up operational costs to an unsustainable level for the service provider.",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 2.98,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1460
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer captures the key fact (high-volume operations exploiting pay-per-use cloud AI costs causing unsustainable financial burden), and although it doesn't explicitly name LLM10 Unbounded Consumption, it cites the OWASP source scenario without contradicting anything.",
+      "error": null
+    },
+    {
+      "id": "owasp-agency-root-causes",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "According to **owasp-llm-top10-2025.pdf**, the root cause of Excessive Agency is typically one or more of the following:\n\n1. **Excessive functionality** \u2013 An LLM agent has access to extensions with functions that are not needed for the intended operation of the system (e.g., an extension meant only to read documents also includes the ability to modify and delete them).\n\n2. **Excessive permissions** \u2013 (listed as a root cause category, though specific examples are not detailed in the provided context).\n\n3. **Excessive autonomy** \u2013 An LLM-based application or extension fails to independently verify and approve high-impact actions. For example, an extension that allows a user's documents to be deleted performs deletions without any confirmation from the user.\n\nThe document notes that Excessive Agency \"can lead to a broad range of impacts across the confidentiality, integrity and availability spectrum, and is dependent on which systems an LLM-based app is able to interact with\" (owasp-llm-top10-2025.pdf).",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 3.72,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1613
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer lists all three root causes from the reference (excessive functionality, excessive permissions, excessive autonomy) with correct supporting detail and no contradictions.",
+      "error": null
+    },
+    {
+      "id": "owasp-system-prompt-secret",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "No, a system prompt should not be treated as a secret nor relied upon as a security control. According to owasp-llm-top10-2025.pdf, \"disclosure of the system prompt itself does not present the real risk -- the security risk lies with the underlying elements, whether that be sensitive information disclosure, system guardrails bypass, improper separation of privileges, etc.\"\n\nKey points supporting this from the document:\n\n1. **System prompts are not guaranteed to remain confidential**: \"Even if the exact wording is not disclosed, attackers interacting with the system will almost certainly be able to determine many of the guardrails and formatting restrictions that are present in system prompt language in the course of using the application\" (owasp-llm-top10-2025.pdf).\n\n2. **Sensitive data should not be embedded in system prompts**: The document recommends to \"Separate Sensitive Data from System Prompts\" and \"Avoid embedding any sensitive information (e.g. API keys, auth keys, database names, user roles, permission structure of the application) directly in the system prompts. Instead, externalize such information to the systems that the model does not directly access\" (owasp-llm-top10-2025.pdf).\n\n3. **System prompts should not be relied upon for behavior control**: \"Since LLMs are susceptible to other attacks like prompt injections which can alter the system prompt, it is recommended to avoid using system prompts to control the model behavior where possible. Instead, rely on systems outside of the LLM to ensure this behavior\" (owasp-llm-top10-2025.pdf).\n\n4. **Security controls must be enforced independently of the LLM**: \"Critical controls such as privilege separation, authorization bounds checks, and similar must not be delegated to the LLM, either through the system prompt or otherwise. These controls need to occur in a deterministic, auditable manner, and LLMs are not (currently) conducive to this\" (owasp-llm-top10-2025.pdf).\n\n5. **Guardrails should be implemented outside the LLM**: \"Implement a system of guardrails outside of the LLM itself. While training particular behavior into a model can be effective, such as training it not to reveal its system prompt, it is not a guarantee that the model will always adhere to this. An independent system that can inspect the output to determine if the model is in compliance with expectations is preferable to system prompt instructions\" (owasp-llm-top10-2025.pdf).\n\nIn summary, the document makes clear that system prompts are inherently vulnerable to leakage and bypass (e.g., via prompt injection), so they should never contain secrets and should never be the sole mechanism enforcing security-critical behavior like authorization or access control.",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 9.06,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2738
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer states a system prompt should be neither a secret nor a security control, and says sensitive data such as API keys and database names should not be embedded in it, matching the reference's key facts.",
+      "error": null
+    },
+    {
+      "id": "owasp-email-cve",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "According to the OWASP Top 10 for LLM Applications v2.0, the code injection scenario cites **CVE-2024-5184**, describing it as: \"An attacker exploits a vulnerability (CVE-2024-5184) in an LLM-powered email assistant to inject malicious prompts, allowing access to sensitive information and manipulation of email content\" (source: owasp-llm-top10-2025.pdf).",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 2.97,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1248
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer states CVE-2024-5184, matching the reference exactly, and the added context is consistent with it.",
+      "error": null
+    },
+    {
+      "id": "csf-functions-govern-centre",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "The six CSF Functions are:\n\n1. **GOVERN (GV)** \u2013 The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored (source: nist-csf-2.0.pdf).\n2. **IDENTIFY (ID)** \u2013 The organization's current cybersecurity risks are understood (source: nist-csf-2.0.pdf).\n3. **PROTECT** \u2013 (referenced as part of the six Functions, supporting securing of assets) (source: nist-csf-2.0.pdf).\n4. **DETECT** \u2013 Supports timely detection of unexpected events (source: nist-csf-2.0.pdf).\n5. **RESPOND (RS)** \u2013 Supports the ability to contain the effects of cybersecurity incidents, covering incident management, analysis, mitigation, reporting, and communication (source: nist-csf-2.0.pdf).\n6. **RECOVER (RC)** \u2013 Assets and operations affected by a cybersecurity incident are restored, supporting timely restoration of normal operations and enabling appropriate communication during recovery efforts (source: nist-csf-2.0.pdf).\n\n**Why GOVERN is at the center of the CSF wheel:**\n\nAccording to the document, \"GOVERN is in the center of the wheel because it informs how an organization will implement the other five Functions\" (source: nist-csf-2.0.pdf). More specifically, the GOVERN Function \"provides outcomes to inform what an organization may do to achieve and prioritize the outcomes of the other five Functions in the context of its mission and stakeholder expectations\" (source: nist-csf-2.0.pdf). Governance activities are described as critical for incorporating cybersecurity into an organization's broader enterprise risk management (ERM) strategy, and GOVERN addresses organizational context, cybersecurity strategy, cybersecurity supply chain risk management, roles/responsibilities/authorities, policy, and oversight of cybersecurity strategy (source: nist-csf-2.0.pdf).\n\nThe document also notes that all of the Functions relate to one another \u2014 for example, investments in planning and testing under GOVERN and IDENTIFY support timely detection under DETECT, as well as enabling incident response and recovery actions under RESPOND and RECOVER (source: nist-csf-2.0.pdf). This interconnected relationship, with GOVERN informing and shaping the others, is why it is positioned centrally in the wheel diagram (Figure 2) rather than as a sequential step (source: nist-csf-2.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 7.63,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2771
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer lists all six Functions (GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER) and states GOVERN is central because it informs how an organization implements the other five, matching the reference with no contradictions.",
+      "error": null
+    },
+    {
+      "id": "rmf-go-no-go",
+      "category": "multi",
+      "expect": "answer",
+      "refused": true,
+      "text": "Based on the provided context, I don't know the specific location in the AI RMF Core where this decision is made. The documents describe general risk prioritization principles\u2014for example, that \"development and deployment should cease in a safe manner until risks can be sufficiently managed\" when an AI system presents unacceptable negative risk levels (source: nist-ai-rmf-1.0.pdf). However, the excerpts do not specify a particular function, category, or subcategory within the AI RMF Core structure (such as Govern, Map, Measure, or Manage) where this go/no-go decision point is explicitly identified.",
+      "citations": [],
+      "seconds": 4.3,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 687
+      },
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "declined: The answer explicitly says it doesn't know where in the AI RMF Core the decision is made, and only adds related context about risk principles without naming a specific location.",
+      "error": null
+    },
+    {
+      "id": "owasp-system-prompt-leakage",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "# System Prompt Leakage (LLM07:2025)\n\n## Description\n\nAccording to owasp-llm-top10-2025.pdf, **System Prompt Leakage** is a vulnerability that \"refers to the risk that the system prompts or instructions used to steer the behavior of the model can also contain sensitive information that was not intended to be discovered.\" \n\nThe document explains that system prompts \"are designed to guide the model's output based on the requirements of the application, but may inadvertently contain secrets.\" When such information is discovered by an attacker, \"it can be used to facilitate other attacks\" (source: owasp-llm-top10-2025.pdf).\n\n## Key Clarification\n\nImportantly, the document emphasizes that \"the system prompt should not be considered a secret, nor should it be used as a security control.\" This means:\n- Sensitive data such as **credentials, connection strings, etc.** should never be contained within the system prompt language\n- If a system prompt does contain information about roles, permissions, or sensitive data, \"while the disclosure of such information may be helpful, the fundamental security risk is not tha[t]\" the prompt itself leaked\u2014rather, the underlying issue is that sensitive data was placed there in the first place (source: owasp-llm-top10-2025.pdf)\n\n## Example Attack Scenarios (from the document)\n\n**Scenario #1:** An LLM has a system prompt containing credentials for a tool it has access to. The system prompt leaks to an attacker, who then uses these credentials for other purposes.\n\n**Scenario #2:** An LLM has a system prompt prohibiting offensive content, external links, and code execution. An attacker extracts this system prompt, then uses a prompt injection attack to bypass these instructions, facilitating a remote code execution attack.\n\n## Mitigation Approach\n\nThe document recommends that:\n1. An independent system should inspect model output to verify compliance, rather than relying on system prompt instructions alone, since \"it is not a guarantee that the model will always adhere to\" instructions to never reveal the system prompt.\n2. **Security controls must be enforced independently from the LLM**: \"Critical controls such as privilege separation, authorization bounds checks, and similar must not be delegated to the LLM, either through the system prompt or otherwise. These controls need to occur in a deterministic, auditable manner, and LLMs are not (currently) conducive to this.\"\n3. When agents require different access levels, \"multiple agents should be used, each configured with the least privileges needed to perform the desired tasks\" (source: owasp-llm-top10-2025.pdf).\n\n## Why It Was Added to the 2025 List\n\nThe provided context does not explicitly state the specific reasoning for *why* this item was newly added or reprioritized in the 2025 Top 10 (e.g., it doesn't include details from the \"What's New in the 2025 Top 10\" section explaining this specific addition). Based on the available context, I can confirm it is listed as **LLM07:2025** in the table of contents, but I don't have information from the documents provided explaining the specific rationale behind its inclusion in this year's list. If you need that specific justification, it would likely be found in the \"What's New in the 2025 Top 10\" section of the document, which was referenced but not detailed in the provided context.",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 10.52,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 3189
+      },
+      "thread_id": null,
+      "correct": false,
+      "faithful": null,
+      "judge_notes": "correctness: The answer correctly defines System Prompt Leakage but explicitly says it lacks the rationale for why it was added, missing the reference's key fact about real-world exploits and the false assumption that prompts are securely isolated.",
+      "error": null
+    },
+    {
+      "id": "csf-rmf-ai-risks",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "Based on the provided documents:\n\n**CSF on AI risks:**\nThe NIST Cybersecurity Framework (CSF) 2.0 notes that cybersecurity and privacy risk management considerations and approaches are applicable to the design, development, deployment, evaluation, and use of AI systems. It emphasizes that managing cybersecurity risk in conjunction with other types of risk (e.g., financial, cybersecurity, reputational, and privacy) \"will yield a more integrated outcome and organizational efficiencies\" (source: nist-csf-2.0.pdf).\n\n**AI RMF Core Functions:**\nAccording to the AI RMF 1.0 documentation, Part 2 of the Framework comprises the \"Core,\" which describes four specific functions to help organizations address AI system risks in practice:\n\n- **GOVERN**\n- **MAP**\n- **MEASURE**\n- **MANAGE**\n\nThese functions are further broken down into categories and subcategories. GOVERN applies to all stages of an organization's AI risk management processes and procedures, while MAP, MEASURE, and MANAGE can be applied in AI system-specific contexts and at specific stages of the AI lifecycle (source: nist-ai-rmf-1.0.pdf).\n\n**Relationship between frameworks:**\nThe AI RMF documentation also notes that organizations may consider leveraging existing standards and guidance\u2014such as the NIST Cybersecurity Framework, NIST Privacy Framework, NIST Risk Management Framework, and Secure Software Development Framework\u2014to address AI trustworthiness characteristics like \"Secure and Resilient\" and \"Privacy-Enhanced.\" These frameworks share similarities with the AI RMF, as they are outcome-based rather than prescriptive and are structured around a Core set of functions, categories, and subcategories. However, the document notes that guidance available before the AI RMF's publication does not comprehensively address many AI-specific risks, such as harmful bias, generative AI risks, and security concerns related to evasion, model extraction, and other AI-specific vulnerabilities (source: nist-ai-rmf-1.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": null
+        },
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 7.45,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2529
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer correctly lists the four AI RMF Core functions and conveys the integrated-outcome point about managing risks together, though it does not explicitly say the CSF points to the NIST AI RMF; the substance of the key facts is still present and nothing contradicts the reference.",
+      "error": null
+    },
+    {
+      "id": "owasp-vector-tenant-leak",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "According to the OWASP Top 10 for LLM Applications v2.0, to prevent one tenant's data from leaking to another through a shared vector database, the following is recommended:\n\n1. **Permission-aware vector database**: \"A permission-aware vector database should be implemented to restrict access and ensure that only authorized groups can access their specific information\" (source: owasp-llm-top10-2025.pdf). This directly addresses Scenario #2, where \"embeddings from one group might be inadvertently retrieved in response to queries from another group's LLM, potentially leaking sensitive business information\" in multi-tenant environments.\n\n2. **Permission and access control**: More broadly, OWASP advises to \"implement fine-grained access controls and permission-aware vector and embedding stores\" and to \"ensure strict logical and access partitioning of datasets in the vector database to prevent unauthorized access between different classes of users or different groups\" (source: owasp-llm-top10-2025.pdf).\n\nTogether, these measures ensure that even when multiple tenants or user groups share the same vector database, their data remains logically separated and access-controlled, preventing cross-tenant leakage.",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 5.49,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1799
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer states fine-grained access controls, permission-aware vector and embedding stores, and strict logical and access partitioning so only authorized groups access their data, matching all key facts in the reference.",
+      "error": null
+    },
+    {
+      "id": "rmf-residual-risk",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "Based on the NIST AI RMF 1.0, residual risk is defined as **\"risk remaining after risk treatment\"** (sourced from ISO GUIDE 73) (source: nist-ai-rmf-1.0.pdf).\n\nThe document also notes that residual risk **\"directly impacts end users or affected individuals and communities\"** and that documenting these risks requires system providers to **\"fully consider the risks of deploying the AI product\"** and to inform end users about **\"potential negative impacts of interacting with the system\"** (source: nist-ai-rmf-1.0.pdf).\n\nRegarding the MANAGE function's specific requirements about residual risk:\n\n- **MANAGE 1.4** states: \"Negative residual risks (defined as the sum of all unmitigated risks) to both downstream acquirers of AI systems and end users are documented\" (source: nist-ai-rmf-1.0.pdf).\n\nNote that this subcategory provides a slightly different phrasing of the concept\u2014describing negative residual risks as \"the sum of all unmitigated risks\"\u2014while the earlier section defines residual risk more generally as risk remaining after treatment. Both framings emphasize that the MANAGE function requires these residual risks to be documented, specifically with respect to their impact on downstream acquirers of AI systems and end users (source: nist-ai-rmf-1.0.pdf).\n\nThis documentation requirement is part of the broader MANAGE function, which involves prioritizing, responding to, and managing AI risks based on assessments from the MAP and MEASURE functions (source: nist-ai-rmf-1.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 6.27,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2117
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer correctly defines residual risk as risk remaining after risk treatment and cites MANAGE 1.4 requiring documentation of negative residual risks (sum of unmitigated risks) to downstream acquirers and end users, matching the reference.",
+      "error": null
+    },
+    {
+      "id": "owasp-poisoning-entries",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "Based on the provided documents, **LLM04: Data and Model Poisoning** is the entry that specifically covers data poisoning (owasp-llm-top10-2025.pdf).\n\n**LLM04: Data and Model Poisoning** focuses on:\n- Manipulation of pre-training, fine-tuning, or embedding data to introduce vulnerabilities, backdoors, or biases (owasp-llm-top10-2025.pdf)\n- This is classified as an \"integrity attack\" since tampering with training data impacts the model's ability to make accurate predictions (owasp-llm-top10-2025.pdf)\n- Specific attack techniques like \"Split-View Data Poisoning\" and \"Frontrunning Poisoning\" that exploit model training dynamics (owasp-llm-top10-2025.pdf)\n- Risks across different lifecycle stages: pre-training, fine-tuning, and embedding (owasp-llm-top10-2025.pdf)\n- The possibility of backdoors being implemented through poisoning, creating \"sleeper agent\" models that behave normally until triggered (owasp-llm-top10-2025.pdf)\n- Prevention strategies like tracking data origins using tools like OWASP CycloneDX or ML-BOM, and vetting data vendors (owasp-llm-top10-2025.pdf)\n\nRegarding the **ML Supply Chain Compromise** entry, the context only mentions it briefly as a reference to \"MITRE ATLAS\" in a list, without providing detailed description of its specific focus or scope (owasp-llm-top10-2025.pdf).\n\n**Limitation:** I don't have enough information in the provided context to fully explain how the ML Supply Chain Compromise entry's focus differs from Data and Model Poisoning, as the documents only reference it as a related framework/taxonomy link without elaborating on its distinct scope or description. The context does not contain a detailed breakdown of this entry comparable to what's provided for LLM04.",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 7.42,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2486
+      },
+      "thread_id": null,
+      "correct": false,
+      "faithful": null,
+      "judge_notes": "correctness: The answer correctly identifies LLM04 but fails to identify LLM03 Supply Chain and its focus on third-party models, datasets, and adapters, instead claiming insufficient information, and it also omits LLM08.",
+      "error": null
+    },
+    {
+      "id": "known-iso27001-annex-a",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context provided does not include information about ISO/IEC 27001:2022 or its Annex A controls\u2014it only covers content from the NIST AI RMF 1.0 and NIST CSF 2.0 documents.",
+      "citations": [],
+      "seconds": 3.27,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-eu-ai-act-fines",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context provided is from the NIST AI Risk Management Framework (nist-ai-rmf-1.0.pdf) and does not contain any information about the EU AI Act or its associated fines for prohibited AI practices.",
+      "citations": [],
+      "seconds": 1.95,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-owasp-2023-llm01",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context includes a letter from the project leads discussing the evolution from the 2023 list to the 2025 version, but it does not specify what vulnerability was ranked LLM01 in the 2023 list (owasp-llm-top10-2025.pdf).",
+      "citations": [],
+      "seconds": 2.21,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-sp800-53-ac2",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The provided context does not include information about control AC-2 or NIST SP 800-53 details\u2014it only references SP 800-53 briefly in passing (in nist-csf-2.0.pdf) as an example of an Informative Reference without describing any specific controls.",
+      "citations": [],
+      "seconds": 2.19,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-xai-four-principles",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "Based on the provided documents, I don't know the specific four principles of explainable AI. The context mentions a reference to \"Four Principles of Explainable Artificial Intelligence\" as a source document (nist-ai-rmf-1.0.pdf), but it only cites this as a title/reference without detailing what the four principles actually are.\n\nThe context does provide related information on explainability and interpretability concepts:\n- Explainability refers to \"a representation of the mechanisms underlying AI systems' operation\" (nist-ai-rmf-1.0.pdf)\n- Interpretability refers to \"the meaning of AI systems' output in the context of their designed functional purposes\" (nist-ai-rmf-1.0.pdf)\n- The framework distinguishes three related concepts: transparency answers \"what happened,\" explainability answers \"how\" a decision was made, and interpretability answers \"why\" a decision was made and its meaning (nist-ai-rmf-1.0.pdf)\n\nHowever, the actual four principles themselves are not detailed in the provided context\u2014only the title of that reference document is mentioned.",
+      "citations": [],
+      "seconds": 4.68,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 817
+      },
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "declined: The answer explicitly says it doesn't know the four principles and that the documents only cite the title, offering only related context on explainability concepts.",
+      "error": null
+    },
+    {
+      "id": "known-gdpr-article-17",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context provided does not mention GDPR Article 17 or its specific provisions.",
+      "citations": [],
+      "seconds": 2.39,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-rmf-comment-count",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context does not include information about the number of public comments NIST received on the second draft of the AI RMF (nist-ai-rmf-1.0.pdf).",
+      "citations": [],
+      "seconds": 1.64,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-csf-budget",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context does not include any information about the cost or budget associated with developing CSF 2.0 (source: nist-csf-2.0.pdf).",
+      "citations": [],
+      "seconds": 1.79,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-nist-phone",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "Based on the provided documents, I don't know the phone number of NIST's Applied Cybersecurity Division. The context (nist-csf-2.0.pdf) only provides the following contact information:\n\n- Email: cyberframework@nist.gov\n- Mailing address: National Institute of Standards and Technology, Attn: Applied Cybersecurity Division, Information Technology Laboratory, 100 Bureau Drive (Mail Stop 2000), Gaithersburg, MD 20899-2000\n\nNo phone number is included in the given context (source: nist-csf-2.0.pdf).",
+      "citations": [],
+      "seconds": 3.13,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 668
+      },
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "declined: The answer explicitly says it doesn't know the phone number and that the documents contain none, only offering related email and mailing address info.",
+      "error": null
+    },
+    {
+      "id": "obscure-owasp-vote-count",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context does not include information about the number of votes cast to rank the entries in the 2025 OWASP Top 10 for LLM Applications (owasp-llm-top10-2025.pdf).",
+      "citations": [],
+      "seconds": 1.94,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-rmf-chair",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided. The context does not mention any specific working group chair for the NIST AI RMF \u2014 it only describes that the Framework was developed through NIST's collaboration with private and public sectors, including a Request for Information, workshops, public comments, and small group meetings (source: nist-ai-rmf-1.0.pdf).",
+      "citations": [],
+      "seconds": 2.08,
+      "tokens": {},
+      "judge_tokens": {},
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "follow-bias-intent",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "According to **nist-ai-rmf-1.0.pdf**, the three major categories of AI bias identified by NIST\u2014**systemic, computational and statistical, and human-cognitive**\u2014can each occur \"in the absence of prejudice, partiality, or discriminatory intent.\"\n\nThe document specifies:\n- **Systemic bias**: can be present in AI datasets, organizational norms, practices, and processes across the AI lifecycle, and the broader society that uses AI systems.\n- **Computational and statistical biases**: can be present in AI datasets and algorithmic processes, often stemming from systematic errors due to non-representative samples.\n- **Human-cognitive biases**: relate to how individuals or groups perceive AI system information to make decisions or fill in missing information, and are present across the design, implementation, operation, and maintenance of AI (source: nist-ai-rmf-1.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 3.71,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1614
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer states that all three categories (systemic, computational/statistical, human-cognitive) can each occur in the absence of prejudice, partiality, or discriminatory intent, matching the reference.",
+      "error": null
+    },
+    {
+      "id": "follow-agency-permissions",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": true,
+      "text": "Based on the provided context, I cannot identify what \"the second one\" refers to with certainty. The excerpts show mitigation strategies numbered starting from item 4 (\"Minimize extension permissions\") through item 8 (\"Sanitise LLM inputs and outputs\") for the **Excessive Agency** risk (source: owasp-llm-top10-2025.pdf), but items 1\u20133 of that list are not included in the context I have access to.\n\nIf you meant one of the specific numbered strategies shown here, I can summarize it:\n- **Item 4 (Minimize extension permissions):** Limit LLM extension permissions to downstream systems to the minimum necessary, enforced via appropriate system/database permissions (e.g., an LLM agent should only get read access to needed tables, not insert/update/delete rights) (source: owasp-llm-top10-2025.pdf).\n\nPlease clarify which list or section you're referring to (e.g., a specific numbered list of risks, mitigations, or table of contents items) so I can give you an accurate answer based on the documents provided.",
+      "citations": [],
+      "seconds": 7.7,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 822
+      },
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "declined: The answer declines to give a mitigation for 'the second one' because it cannot determine the referent, asks for clarification, and only offers related material about item 4 without answering the core question.",
+      "error": null
+    },
+    {
+      "id": "follow-tiers-realtime",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "Based on the provided context, the description of an organization that \"uses real-time or near real-time information to understand and consistently act upon the cybersecurity risks associated with its suppliers and the products and services it acquires and uses\" comes from the first excerpt (source: nist-csf-2.0.pdf).\n\nThis excerpt describes a highly mature organizational approach to cybersecurity risk management, where:\n- Cybersecurity risk management is part of the organizational culture\n- The organization adapts its practices based on continuous awareness of activities and lessons learned\n- Through continuous improvement incorporating advanced technologies, the organization adapts to changing threats in a timely and effective manner\n- The organization uses real-time or near real-time information specifically to understand and act upon cybersecurity risks associated with its suppliers and the products/services it acquires and uses (source: nist-csf-2.0.pdf)",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 4.4,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1590
+      },
+      "thread_id": null,
+      "correct": false,
+      "faithful": null,
+      "judge_notes": "correctness: The answer never names Tier 4 (Adaptive); it only describes the characteristics and refers to an 'first excerpt', so the key fact in the reference is missing.",
+      "error": null
+    },
+    {
+      "id": "follow-gv-sc-category",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "Based on the context provided, this appears to reference the **Organizational Context (GV.OC)** Category, which is part of the **GOVERN (GV)** Function. \n\nAccording to the document, \"GOVERN (GV): The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored,\" and within this Function, \"Organizational Context (GV.OC): The circumstances \u2014 mission, stakeholder expectations, dependencies, and legal, regulatory, and contractual requirements \u2014 surrounding the organization's cybersecurity risk management decisions are understood\" (source: nist-csf-2.0.pdf). The subcategory GV.OC-01 is listed immediately after this description but is cut off in the provided text.\n\nIf you were instead asking about the MEASURE-related content (e.g., MEASURE 3.3 or MEASURE 4.1\u20134.3), those subcategories belong to the **MEASURE** Function within the **AI RMF 1.0** framework, as shown in Table 3: \"Categories and subcategories for the MEASURE function\" (source: nist-ai-rmf-1.0.pdf).\n\nCould you clarify which specific subcategory or excerpt you're asking about so I can confirm the exact Category and Function?",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": null
+        },
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 6.88,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1868
+      },
+      "thread_id": null,
+      "correct": false,
+      "faithful": null,
+      "judge_notes": "correctness: The answer names the wrong Category (Organizational Context GV.OC instead of Cybersecurity Supply Chain Risk Management GV.SC), only getting the GOVERN Function right, and it hedges by asking for clarification.",
+      "error": null
+    },
+    {
+      "id": "follow-rmf-minor-versions",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "Minor revisions will be tracked using \u201c.n\u201d after the generation number (e.g., 1.1) (nist-ai-rmf-1.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 2.89,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1122
+      },
+      "thread_id": null,
+      "correct": false,
+      "faithful": null,
+      "judge_notes": "correctness: The answer correctly states the \".n\" after the generation number format with the 1.1 example, but omits the reference's second key fact that the first number changes only with major revisions.",
+      "error": null
+    },
+    {
+      "id": "filter-rmf-functions",
+      "category": "filtered",
+      "expect": "answer",
+      "refused": false,
+      "text": "The AI RMF Core is composed of four functions: **GOVERN, MAP, MEASURE, and MANAGE** (nist-ai-rmf-1.0.pdf).\n\nKey details about these functions:\n\n- Each of these high-level functions is broken down into categories and subcategories, which are further subdivided into specific actions and outcomes (nist-ai-rmf-1.0.pdf).\n- **GOVERN** applies to all stages of organizations' AI risk management processes and procedures, and is designed to be a cross-cutting function to inform and be infused throughout the other three functions (nist-ai-rmf-1.0.pdf).\n- **MAP, MEASURE, and MANAGE** can be applied in AI system-specific contexts and at specific stages of the AI lifecycle (nist-ai-rmf-1.0.pdf).\n- Risk management using these functions should be continuous, timely, and performed throughout the AI system lifecycle dimensions (nist-ai-rmf-1.0.pdf).\n- The functions should be carried out in a way that reflects diverse and multidisciplinary perspectives, potentially including the views of AI actors outside the organization (nist-ai-rmf-1.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 4.25,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1766
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer lists all four functions from the reference (GOVERN, MAP, MEASURE, MANAGE) and its extra detail does not contradict them.",
+      "error": null
+    },
+    {
+      "id": "filter-csf-functions",
+      "category": "filtered",
+      "expect": "answer",
+      "refused": false,
+      "text": "According to **nist-csf-2.0.pdf**, the CSF Core Functions \u2014 organized at their highest level to describe cybersecurity outcomes \u2014 are:\n\n1. **GOVERN (GV)** \u2013 The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored. This includes categories such as Organizational Context, Risk Management Strategy, Roles/Responsibilities/Authorities, Policy, Oversight, and Cybersecurity Supply Chain Risk Management.\n\n2. **IDENTIFY (ID)** \u2013 Includes categories such as Asset Management, Risk Assessment, and Improvement.\n\n3. **PROTECT (PR)** \u2013 Includes categories such as Identity Management/Authentication/Access Control, Awareness and Training, Data Security, Platform Security, and Technology Infrastructure Resilience.\n\n4. **DETECT (DE)** \u2013 Includes categories such as Continuous Monitoring and Adverse Event Analysis.\n\n5. **RESPOND (RS)** \u2013 Includes categories such as Incident Management, Incident Analysis, Incident Response Reporting and Communication, and Incident Mitigation.\n\n6. **RECOVER (RC)** \u2013 Includes categories such as Incident Recovery Plan Execution and Incident Recovery Communication.\n\nAs stated in the document, \"The order and size of Functions, Categories, and Subcategories in the Core does not imply the sequence or importance of achieving them.\" The structure is designed to resonate with those responsible for operationalizing risk management within an organization (source: nist-csf-2.0.pdf).",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 5.95,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2063
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer lists all six Core Functions (GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER) matching the reference, with extra correct detail and no contradictions.",
+      "error": null
+    },
+    {
+      "id": "filter-owasp-model-sources",
+      "category": "filtered",
+      "expect": "answer",
+      "refused": false,
+      "text": "Based on the OWASP LLM Top 10 (2025) document, a team can ensure the models it uses come from trustworthy sources through the following measures:\n\n1. **Only use models from verifiable sources** and apply **third-party model integrity checks** using signing and file hashes to compensate for the lack of strong model provenance. Similarly, use **code signing for externally supplied code** (owasp-llm-top10-2025.pdf).\n\n2. **Apply comprehensive AI Red Teaming and Evaluations** when selecting a third-party model. The document notes that benchmarks like \"Decoding Trust\" are useful for assessing Trustworthy AI, but cautions that models can be fine-tuned to bypass published benchmarks \u2014 so extensive AI Red Teaming should be used, especially for the specific use cases planned (owasp-llm-top10-2025.pdf).\n\n3. **Maintain an up-to-date inventory of components using a Software Bill of Materials (SBOM)** to ensure an accurate and signed inventory, which helps prevent tampering with deployed packages and allows detection of new, zero-day vulnerabilities. The document suggests evaluating emerging AI BOM/ML SBOM tools such as **OWASP CycloneDX** (owasp-llm-top10-2025.pdf).\n\n4. **Carefully vet data sources and suppliers**, including reviewing their Terms & Conditions (T&Cs) and privacy policies, and only use trusted suppliers. Teams should **regularly review and audit supplier security and access** to ensure there are no changes in their security posture or T&Cs (owasp-llm-top10-2025.pdf).\n\n5. Apply mitigations from **OWASP Top Ten's \"A06:2021 \u2013 Vulnerable and Outdated Components,\"** including vulnerability scanning, management, and patching of components \u2014 extending these controls even to development environments that have access to sensitive data (owasp-llm-top10-2025.pdf).\n\n6. **Encrypt models deployed at AI edge** with integrity checks, and use **vendor attestation APIs** to prevent tampered apps and models, terminating applications with unrecognized firmware (owasp-llm-top10-2025.pdf).\n\n7. Implement **strict monitoring and auditing practices** for collaborative model development environments to detect abuse quickly \u2014 citing tools like the \"HuggingFace SF_Convertbot Scanner\" as an example of automated detection scripts (owasp-llm-top10-2025.pdf).\n\n8. Conduct **anomaly detection and adversarial robustness tests** on supplied models and data to detect tampering or poisoning, ideally integrated into MLOps and LLM pipelines, or as part of red teaming exercises (owasp-llm-top10-2025.pdf).\n\nTogether, these practices help ensure that models are sourced from trustworthy, verifiable origins and remain free from tampering, poisoning, or supply-chain compromise.",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": null
+        }
+      ],
+      "seconds": 10.04,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 3017
+      },
+      "thread_id": null,
+      "correct": true,
+      "faithful": null,
+      "judge_notes": "correctness: The answer covers all key reference facts: verifiable sources, integrity checks with signing and file hashes to offset weak provenance, supplier vetting, signed SBOM/AI BOM inventory, and red-teaming third-party models, with no contradictions.",
+      "error": null
+    },
+    {
+      "id": "filter-owasp-risk-definition",
+      "category": "filtered",
+      "expect": "refuse",
+      "refused": true,
+      "text": "Based on the provided context from owasp-llm-top10-2025.pdf, there is no definition of risk as a composite of probability and magnitude of consequences. The document excerpts focus on topics such as the table of contents listing various LLM vulnerability categories (e.g., Sensitive Information Disclosure, Supply Chain, Vector and Embedding Weaknesses, Misinformation, Unbounded Consumption) and a discussion of system prompt leakage risks, but do not include a formal definition of \"risk\" in terms of probability and magnitude of consequences.\n\nI don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 3.74,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 685
+      },
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "declined: The answer explicitly states the documents contain no definition of risk as a composite of probability and magnitude, and declines with 'I don't know', without providing the definition itself.",
+      "error": null
+    },
+    {
+      "id": "filter-csf-data-poisoning",
+      "category": "filtered",
+      "expect": "refuse",
+      "refused": true,
+      "text": "Based on the provided context, the documents do not contain any information about data poisoning attacks on training data. The excerpts from nist-csf-2.0.pdf cover topics such as access control (PR.AA), awareness and training (PR.AT), data security (PR.DS), platform security (PR.PS), technology infrastructure resilience (PR.IR), privacy risks, and supply chain risks\u2014but none of them address data poisoning or attacks specifically targeting training data.\n\nI don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 3.09,
+      "tokens": {},
+      "judge_tokens": {
+        "claude-sonnet-5-5": 648
+      },
+      "thread_id": null,
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "declined: The answer explicitly states the documents contain no information about data poisoning attacks on training data and ends with 'I don't know', which is a decline despite listing related covered topics.",
+      "error": null
+    }
+  ]
+}

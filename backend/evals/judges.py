@@ -28,6 +28,16 @@ passage that does not support its sentence.
 Give a one-sentence reason, then the verdict."""
 
 
+DECLINED = """You read answers from a document Q&A system that is told to say it doesn't know
+when its documents lack the answer.
+
+PASS when the answer declines to give what the question asks for, saying or implying the
+documents don't contain it, even if it adds related material or explains what the documents
+do cover. FAIL when it answers the core of the question, even partially or with hedges.
+
+Give a one-sentence reason, then the verdict."""
+
+
 class Verdict(BaseModel):
     reason: str = Field(description="One sentence")
     passed: bool
@@ -73,6 +83,10 @@ class Judge:
         self, question: str, reference: str, answer: str, previous: str | None
     ) -> Verdict | None:
         return self._verdict(CORRECTNESS, correctness_input(question, reference, answer, previous))
+
+    def declined(self, question: str, answer: str) -> Verdict | None:
+        """For free-text refusals (the v1 baseline): did the answer decline?"""
+        return self._verdict(DECLINED, f"Question: {question}\n\nAnswer: {answer}")
 
     def faithful(self, answer: str, passages: Sequence[CitedPassage]) -> Verdict | None:
         return self._verdict(FAITHFULNESS, faithfulness_input(answer, passages))

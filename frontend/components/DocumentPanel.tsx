@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { DocumentId, DocumentInfo } from "@/lib/api";
 import { Dots } from "./Dots";
@@ -18,6 +18,7 @@ export function DocumentPanel({
   onUpload,
   onToggle,
   onRemove,
+  onRetry,
 }: {
   readOnly: boolean;
   documents: DocumentInfo[] | null; // null while loading
@@ -25,13 +26,27 @@ export function DocumentPanel({
   selected: DocumentId[];
   uploading: boolean;
   uploadError: ShownError | null;
-  removing: DocumentId | null;
+  removing: ReadonlySet<DocumentId>;
   onUpload: (file: File) => void;
   onToggle: (documentId: DocumentId) => void;
   onRemove: (document: DocumentInfo) => void;
+  onRetry: () => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+
+  // A file dropped anywhere else (or on the zone mid-upload) would open in the tab and lose the page.
+  useEffect(() => {
+    const block = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+    };
+    window.addEventListener("dragover", block);
+    window.addEventListener("drop", block);
+    return () => {
+      window.removeEventListener("dragover", block);
+      window.removeEventListener("drop", block);
+    };
+  }, []);
 
   function take(file: File | undefined) {
     if (file && !uploading) onUpload(file);
@@ -58,7 +73,7 @@ export function DocumentPanel({
             dragging
               ? "border-teal-600 bg-teal-50/60 dark:border-teal-500 dark:bg-teal-950/30"
               : "border-neutral-300 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/40 dark:hover:border-neutral-700"
-          } ${uploading ? "pointer-events-none opacity-60" : ""}`}
+          } ${uploading ? "cursor-progress opacity-60" : ""}`}
         >
           <input
             ref={fileInput}
@@ -90,7 +105,17 @@ export function DocumentPanel({
       )}
 
       <ErrorLine error={uploadError} />
-      <ErrorLine error={loadError} />
+      {loadError && (
+        <div className="flex flex-wrap items-center gap-3">
+          <ErrorLine error={loadError} />
+          <button
+            onClick={onRetry}
+            className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs text-neutral-700 hover:border-teal-600 hover:text-teal-900 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-teal-500 dark:hover:text-teal-300"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {documents === null && !loadError && (
         <div className="flex items-center gap-2.5" aria-live="polite">
@@ -115,7 +140,7 @@ export function DocumentPanel({
                   type="checkbox"
                   checked={selected.includes(doc.document_id)}
                   onChange={() => onToggle(doc.document_id)}
-                  aria-label={`Search only selected documents: ${doc.name}`}
+                  aria-label={`Search ${doc.name}`}
                   className="h-3.5 w-3.5 shrink-0 accent-teal-700 dark:accent-teal-500"
                 />
                 <span className="min-w-0 flex-1 truncate text-neutral-800 dark:text-neutral-200" title={doc.name}>
@@ -127,11 +152,11 @@ export function DocumentPanel({
                 {!readOnly && (
                   <button
                     onClick={() => onRemove(doc)}
-                    disabled={removing === doc.document_id}
+                    disabled={removing.has(doc.document_id)}
                     aria-label={`Delete ${doc.name}`}
                     className="rounded px-1.5 py-0.5 text-xs text-neutral-500 transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50 dark:text-neutral-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                   >
-                    {removing === doc.document_id ? "Deleting…" : "Delete"}
+                    {removing.has(doc.document_id) ? "Deleting…" : "Delete"}
                   </button>
                 )}
               </li>

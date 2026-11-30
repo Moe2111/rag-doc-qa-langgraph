@@ -1,7 +1,8 @@
 import type { Answer } from "@/lib/api";
 import { splitMarkers } from "@/lib/citations";
 
-const SNIPPET_CHARS = 200; // the API cuts snippets at this length
+// The API cuts snippets at 200 code points; a passage of exactly 200 also gets the ellipsis.
+const SNIPPET_CHARS = 200;
 
 /**
  * One answer: text with [n] links to its numbered citations, or the refusal. Answers come from
@@ -60,7 +61,7 @@ export function AnswerView({ answer, turn }: { answer: Answer; turn: number }) {
               </div>
               <p className="mt-1 text-[0.8125rem] leading-5 text-neutral-600 dark:text-neutral-400">
                 {c.snippet}
-                {c.snippet.length >= SNIPPET_CHARS ? "…" : ""}
+                {[...c.snippet].length >= SNIPPET_CHARS ? "…" : ""}
               </p>
             </li>
           ))}

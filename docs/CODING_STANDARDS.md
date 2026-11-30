@@ -38,7 +38,7 @@ These rules are what code review checks against. CI enforces the first section.
 
 - CI runs ESLint with zero warnings, `tsc` strict, vitest and `next build`. Run them before a commit: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 - `lib/api.ts` is the only module that calls the API. Branch on `error.code` (ADR-0018), never on message text; client-side failures use their own codes (`unreachable`, `timeout`, ...).
-- Questions and uploads are sent once. Only reads and deletes may be retried.
+- Questions and uploads are sent once and never retried on failure. The only resend: a follow-up whose thread expired goes once more in a new thread (ADR-0009). Only reads and deletes may be retried.
 - Answers, snippets and document names are untrusted: render them as text, never HTML. `dangerouslySetInnerHTML` is a lint error.
 - Only `NEXT_PUBLIC_` variables, which are public by definition. No secrets in the frontend.
 - The pure logic in `lib/` gets unit tests; components are checked in a browser against the memory-mode API (RUNBOOK).

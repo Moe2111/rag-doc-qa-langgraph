@@ -79,7 +79,17 @@ export const WAKE = {
   backoffMs: [1_000, 2_000, 4_000, 8_000], // then 8 s each
 } as const;
 
-export const TIMEOUT_MS = { read: 30_000, upload: 240_000, ask: 120_000 } as const;
+// Uploads stop under Azure's 240 s ingress limit, so the client, not the ingress, decides they
+// timed out.
+export const TIMEOUT_MS = { read: 30_000, upload: 225_000, ask: 120_000 } as const;
+
+/** AbortSignal.timeout, with a fallback for browsers that lack it (Safari before 16). */
+function timeoutSignal(ms: number): AbortSignal {
+  if (typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(new DOMException("timed out", "TimeoutError")), ms);
+  return controller.signal;
+}
 
 interface Deps {
   baseUrl: string;
@@ -133,7 +143,7 @@ export function createClient(deps: Deps) {
         method,
         body,
         headers: json ? { "Content-Type": "application/json" } : undefined,
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: timeoutSignal(timeoutMs),
       });
     } catch (err) {
       const name = err instanceof Error ? err.name : "";
@@ -294,7 +304,8 @@ export function createClient(deps: Deps) {
       return info;
     },
 
-    /** Sent once; the one resend is a new thread when the old one has expired (ADR-0009). */
+    /** Sent once. The one resend: a new thread when the old one has expired (ADR-0009), which counts
+   * against the daily cap again. */
     async ask(workspaceId: string, input: AskInput): Promise<AskResult> {
       await ensureAwake();
       try {

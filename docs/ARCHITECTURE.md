@@ -398,7 +398,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 
 **Postgres hosting, fallback order (ADR-0013):** Azure B1MS on Students if the 12-month free offer (750 hrs + 32 GB) applies → otherwise Neon free tier. No paid database tier.
 
-**Cold starts:** before any request, the UI probes `/health` (free) unless the API answered in the last 4 minutes, backing off for up to 90 s with a wake-up message. Questions and uploads are then sent exactly once, never retried, since they spend credit; reads and deletes get one retry. Set min replicas to 1 before a scheduled demo. **Rollback:** `az containerapp update` with the previous SHA tag, written in `RUNBOOK.md`.
+**Cold starts:** before any request, the UI probes `/health` (free) unless the API answered in the last 4 minutes, backing off for up to 90 s with a wake-up message. Questions and uploads are then sent once and never retried on failure, since they spend credit; the one exception is a follow-up whose thread has expired, resent once in a new thread (two daily-cap units). Reads and deletes get one retry. A dropped upload is followed by a re-list, since the server may still finish. Set min replicas to 1 before a scheduled demo. **Rollback:** `az containerapp update` with the previous SHA tag, written in `RUNBOOK.md`.
 
 **Monthly cost:** Container Apps, GHCR, Vercel and LangSmith fall within free tiers. Postgres is $0 on the free offer or Neon. S3 is cents. Anthropic is capped by the prepaid balance. Voyage is pay per token.
 

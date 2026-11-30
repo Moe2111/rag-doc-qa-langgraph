@@ -34,7 +34,7 @@ export default function Home() {
   const [selected, setSelected] = useState<DocumentId[]>([]);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<ShownError | null>(null);
-  const [removing, setRemoving] = useState<DocumentId | null>(null);
+  const [removing, setRemoving] = useState<ReadonlySet<DocumentId>>(new Set());
 
   const [question, setQuestion] = useState("");
   const [thread, setThread] = useState<Thread>(NEW_THREAD);
@@ -57,15 +57,25 @@ export default function Home() {
     };
   }, [workspace, reloads]);
 
-  // Keep the newest answer in view as the conversation grows.
+  // Keep the newest answer in view as the conversation grows (not on load: that would scroll a
+  // phone past the intro).
+  const turnCount = thread.turns.length;
   useEffect(() => {
-    endOfThread.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [thread.turns.length, pending]);
+    if (turnCount > 0 || pending !== null) {
+      endOfThread.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [turnCount, pending]);
 
   const current = docs?.workspace === workspace ? docs : null;
   const documents = current && "documents" in current ? current.documents : null;
   const loadError = current && "error" in current ? current.error : null;
   const canAsk = (documents?.length ?? 0) > 0;
+  // Only documents still in the list: a re-list can drop ones deleted elsewhere.
+  const activeSelection = documents ? selected.filter((id) => documents.some((d) => d.document_id === id)) : [];
+
+  function reloadDocuments() {
+    setReloads((n) => n + 1);
+  }
 
   function switchView(next: View) {
     generation.current++;
@@ -83,25 +93,26 @@ export default function Home() {
     setAskError(null);
   }
 
-  async function ask(text: string) {
+  /** fromInput: the text came from the input box, so clearing it loses nothing. */
+  async function ask(text: string, fromInput: boolean) {
     const trimmed = text.trim();
     if (!trimmed || pending !== null || !workspace || !canAsk) return;
     const gen = generation.current;
     setPending(trimmed);
     setAskError(null);
-    setQuestion("");
+    if (fromInput) setQuestion("");
     try {
       const { answer, restarted } = await api.ask(workspace, {
         question: trimmed,
         threadId: thread.threadId,
-        documentIds: selected,
+        documentIds: activeSelection,
       });
       if (gen !== generation.current) return;
       setThread((t) => ({ threadId: answer.thread_id, turns: [...t.turns, { question: trimmed, answer, restarted }] }));
     } catch (err) {
       if (gen !== generation.current) return;
       setAskError(describeError(err));
-      setQuestion(trimmed); // put it back so it can be resent
+      setQuestion((q) => (q === "" ? trimmed : q)); // put it back, unless something new was typed
     } finally {
       if (gen === generation.current) setPending(null);
     }
@@ -109,6 +120,7 @@ export default function Home() {
 
   async function upload(file: File) {
     if (!workspace || readOnly) return;
+    const gen = generation.current;
     setUploading(true);
     setUploadError(null);
     try {
@@ -118,19 +130,29 @@ export default function Home() {
           ? { workspace, documents: [...d.documents.filter((x) => x.document_id !== info.document_id), info] }
           : d,
       );
+      if (!documents) reloadDocuments(); // the list wasn't loaded: fetch it, new document included
     } catch (err) {
-      setUploadError(describeError(err));
-      // A timed-out upload may still have finished on the server.
-      if (err instanceof ApiError && err.code === "timeout") setReloads((n) => n + 1);
+      if (gen !== generation.current) return;
+      if (err instanceof ApiError && err.wakeable) {
+        // The connection dropped or timed out, but the server may still finish indexing.
+        setUploadError({
+          message: "The upload didn't get an answer. It may still finish: the list refreshes in a moment.",
+          requestId: null,
+        });
+        window.setTimeout(reloadDocuments, 20_000);
+      } else {
+        setUploadError(describeError(err));
+      }
     } finally {
       setUploading(false);
     }
   }
 
   async function remove(doc: DocumentInfo) {
-    if (!workspace || readOnly) return;
+    if (!workspace || readOnly || removing.has(doc.document_id)) return;
     if (!window.confirm(`Delete ${doc.name}? This can't be undone.`)) return;
-    setRemoving(doc.document_id);
+    const gen = generation.current;
+    setRemoving((s) => new Set(s).add(doc.document_id));
     setUploadError(null);
     try {
       await api.removeDocument(workspace, doc.document_id);
@@ -139,11 +161,14 @@ export default function Home() {
           ? { workspace, documents: d.documents.filter((x) => x.document_id !== doc.document_id) }
           : d,
       );
-      setSelected((s) => s.filter((id) => id !== doc.document_id));
     } catch (err) {
-      setUploadError(describeError(err));
+      if (gen === generation.current) setUploadError(describeError(err));
     } finally {
-      setRemoving(null);
+      setRemoving((s) => {
+        const next = new Set(s);
+        next.delete(doc.document_id);
+        return next;
+      });
     }
   }
 
@@ -205,13 +230,14 @@ export default function Home() {
             readOnly={readOnly}
             documents={documents}
             loadError={loadError}
-            selected={selected}
+            selected={activeSelection}
             uploading={uploading}
             uploadError={uploadError}
             removing={removing}
             onUpload={upload}
             onToggle={toggle}
             onRemove={remove}
+            onRetry={reloadDocuments}
           />
         )}
 
@@ -232,8 +258,8 @@ export default function Home() {
                 perfectly well. That&rsquo;s the whole point.
               </li>
               <li>
-                <span className="text-neutral-800 dark:text-neutral-200">Questions are capped at 100 a day</span> across
-                everyone using this demo.
+                <span className="text-neutral-800 dark:text-neutral-200">Questions are capped per day</span>{" "}
+                across everyone using this demo, so it may ask you to come back tomorrow.
               </li>
             </ul>
           </section>
@@ -245,7 +271,7 @@ export default function Home() {
           askError={askError}
           starters={readOnly ? SAMPLE_STARTERS : OWN_STARTERS}
           canAsk={canAsk}
-          onAsk={ask}
+          onAsk={(q) => ask(q, false)}
           onNewConversation={newConversation}
         />
         <div ref={endOfThread} />
@@ -276,7 +302,7 @@ export default function Home() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            ask(question);
+            ask(question, true);
           }}
           className="mx-auto flex w-full max-w-2xl gap-2"
         >
@@ -287,9 +313,13 @@ export default function Home() {
             aria-label="Question"
             placeholder={
               !canAsk
-                ? readOnly
-                  ? "Loading the sample documents…"
-                  : "Upload a document first…"
+                ? loadError
+                  ? "Couldn't load the documents"
+                  : documents === null
+                    ? "Loading the documents…"
+                    : readOnly
+                      ? "The sample workspace is empty"
+                      : "Upload a document first…"
                 : thread.threadId
                   ? "Ask a follow-up…"
                   : "Ask a question about the documents…"

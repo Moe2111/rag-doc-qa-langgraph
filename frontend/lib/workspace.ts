@@ -39,59 +39,52 @@ export interface Prefs {
 
 const KEYS = { workspace: "docqa.workspace_id", view: "docqa.view" } as const;
 
-let cached: Prefs | null = null;
-let memoryOnly: Prefs | null = null; // when localStorage is unavailable
+// Read once per page load, then owned by this tab. Storage only persists the values for the next
+// visit; tabs don't follow each other's switches, since a switch mid-conversation in another tab
+// would move this tab's thread to the wrong workspace.
+let prefs: Prefs | null = null;
 const listeners = new Set<() => void>();
 
-function storage(): Storage | null {
+/** localStorage, or null when the browser blocks or fails it. Never throws. */
+function read(key: string): string | null {
   try {
-    return typeof window === "undefined" ? null : window.localStorage;
+    return typeof window === "undefined" ? null : window.localStorage.getItem(key);
   } catch {
-    return null; // blocked by the browser's privacy settings
+    return null;
+  }
+}
+
+function write(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Blocked or full: the value lasts for this page load only.
   }
 }
 
 function load(): Prefs {
-  const store = storage();
-  if (!store) {
-    memoryOnly ??= { ownWorkspace: newWorkspaceId(), view: SAMPLE_WORKSPACE ? "sample" : "own" };
-    return memoryOnly;
-  }
-  let ownWorkspace = (store.getItem(KEYS.workspace) ?? "").toLowerCase();
+  let ownWorkspace = (read(KEYS.workspace) ?? "").toLowerCase();
   if (!isWorkspaceId(ownWorkspace)) {
     ownWorkspace = newWorkspaceId();
-    store.setItem(KEYS.workspace, ownWorkspace);
+    write(KEYS.workspace, ownWorkspace);
   }
-  const saved = store.getItem(KEYS.view);
-  const view: View = !SAMPLE_WORKSPACE ? "own" : saved === "own" ? "own" : "sample";
+  const view: View = !SAMPLE_WORKSPACE ? "own" : read(KEYS.view) === "own" ? "own" : "sample";
   return { ownWorkspace, view };
 }
 
-/** For useSyncExternalStore: a stable object until something changes. */
+/** For useSyncExternalStore: a stable object until this tab changes it. */
 export function getPrefs(): Prefs {
-  cached ??= load();
-  return cached;
+  prefs ??= load();
+  return prefs;
 }
 
 export function subscribePrefs(listener: () => void): () => void {
   listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEYS.workspace || e.key === KEYS.view) {
-      cached = null;
-      listener();
-    }
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
+  return () => void listeners.delete(listener);
 }
 
 export function setView(view: View): void {
-  const store = storage();
-  if (store) store.setItem(KEYS.view, view);
-  else if (memoryOnly) memoryOnly = { ...memoryOnly, view };
-  cached = null;
+  prefs = { ...getPrefs(), view };
+  write(KEYS.view, view);
   listeners.forEach((l) => l());
 }

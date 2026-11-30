@@ -163,7 +163,8 @@ Unit tests run offline against the memory adapters and scripted models, so refus
 citation checks are proven without a model. The Postgres adapter runs the same contract suite
 against a real pgvector container in CI, including workspace isolation. Evals
 (`backend/evals/`) are run by hand because they spend credit. The UI's API client (error codes,
-the cold-start wake-up, never resending a question) and its citation rendering have vitest tests.
+the cold-start wake-up, not resending a question after a failure) and its citation rendering have
+vitest tests.
 
 ## Design decisions
 

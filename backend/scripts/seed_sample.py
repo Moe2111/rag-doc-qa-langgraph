@@ -26,6 +26,8 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = Settings()
+    if settings.docqa_adapters != "live":
+        parser.error("DOCQA_ADAPTERS is not 'live': this would seed a throwaway memory store")
     workspace = args.workspace or settings.docqa_sample_workspace
     if workspace is None:
         parser.error("set DOCQA_SAMPLE_WORKSPACE or pass --workspace")

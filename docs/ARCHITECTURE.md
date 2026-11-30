@@ -214,7 +214,7 @@ rag-doc-qa-langgraph/
 │   ├── src/docqa/
 │   │   ├── domain.py
 │   │   ├── settings.py           # pydantic-settings; the only env reader
-│   │   ├── wiring.py             # build_services(settings)
+│   │   ├── wiring.py             # build_core(settings), build_services(settings)
 │   │   ├── library/              # loading.py, splitting.py, blobs.py
 │   │   ├── corpus/               # store.py (port), postgres.py, memory.py, schema.sql
 │   │   ├── answering/            # graph.py, citations.py, models.py, prompts.py
@@ -333,7 +333,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | ruff, pyright strict, import-linter | Types, patterns, module boundaries | Every push | No |
 | Unit tests (memory adapters) | Routing, citation checks, IDs, re-upload, API contract | Every push | No |
 | Contract tests (pgvector service container, fake embedder) | Postgres adapter = memory adapter; isolation; atomic replace; `PostgresSaver` threads | Every push | No |
-| Evals (in-process via `build_services()`) | Quality, refusals, citations, latency, cost | Manual, and before merging prompt/model/chunking/`k` changes | Yes |
+| Evals (in-process via `build_core()`) | Quality, refusals, citations, latency, cost | Manual, and before merging prompt/model/chunking/`k` changes | Yes |
 | Tracing | What happened on a real request | Always | Yes |
 
 **Starter tests**
@@ -350,7 +350,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 - **Metrics:** refusal precision/recall and citation accuracy (scored in code); correctness and faithfulness (pass/fail from the judge). **Faithfulness is judged against the full cited passage**, not the 200-char display snippet.
 - **Judge:** `claude-sonnet-5-5` at effort `low`, configurable. Re-score the final README numbers with `claude-opus-5-5` if budget allows.
 - **v1 baseline (must-have):** run `rag-doc-qa@8db1204` in a separate git worktree, pointed at its own Pinecone eval index (not the live demo's). It's scored at file level since v1 has no pages. Record the commit in `RESULTS.md`.
-- **How it runs:** in-process, calling `Answerer.ask` on services from `build_services(settings)` with live adapters, not through the HTTP API. That means no daily cap, no rate limits and no cold starts, and it matches how the v1 baseline runs locally. The HTTP layer is covered by server tests and the deploy smoke test.
+- **How it runs:** in-process, calling `Answerer.ask` on the core from `build_core(settings)` (the same parts `build_services` wraps for the API) with live adapters, not through the HTTP API. That means no daily cap, no rate limits and no cold starts, and it matches how the v1 baseline runs locally. The HTTP layer is covered by server tests and the deploy smoke test.
 - **Cost:** about $0.60 per v2 run plus about $0.35 judging; v1 is similar.
 
 **Tracing:** LangSmith with `workspace_id`, `thread_id`, `request_id` and version as run metadata. Logs are JSON lines without question text.

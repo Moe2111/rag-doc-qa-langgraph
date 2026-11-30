@@ -1,0 +1,1030 @@
+{
+  "run_id": "20261130T123143Z",
+  "commit": "7285e4c898aedd2baf29698ae05c76116426e3da+dirty",
+  "version": "dev",
+  "writer": "claude-sonnet-5-5 (medium)",
+  "small": "claude-haiku-5-5 (low)",
+  "judge": "claude-sonnet-5-5 (low)",
+  "embedding": "voyage-4-lite (512)",
+  "top_k": 4,
+  "max_rewrites": 1,
+  "complete": true,
+  "summary": {
+    "questions": 40,
+    "errors": 0,
+    "refusal_precision": 0.8666666666666667,
+    "refusal_recall": 1.0,
+    "answered_rate": 0.9259259259259259,
+    "citation_accuracy": 0.9047619047619048,
+    "citation_accuracy_document": 1.0,
+    "correctness": 0.7777777777777778,
+    "faithfulness": 1.0,
+    "latency_p50": 5.25,
+    "latency_p95": 7.18,
+    "tokens": {
+      "claude-haiku-5-5": 129069,
+      "claude-sonnet-5-5": 30205
+    },
+    "judge_tokens": {
+      "claude-sonnet-5-5": 52726
+    },
+    "by_category": {
+      "filtered": 1.0,
+      "follow_up": 0.8,
+      "multi": 0.5714285714285714,
+      "single": 0.8333333333333334,
+      "unanswerable_known": 1.0,
+      "unanswerable_obscure": 1.0
+    }
+  },
+  "results": [
+    {
+      "id": "csf-tiers",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "The four CSF Tiers are Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4) [1]. They characterize the rigor of an organization's cybersecurity risk governance and management practices [1].",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 31
+        }
+      ],
+      "seconds": 4.39,
+      "tokens": {
+        "claude-haiku-5-5": 2274,
+        "claude-sonnet-5-5": 1243
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1634
+      },
+      "thread_id": "0be1f613-51c5-40b5-8092-e2ffb9a5dcdc",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer lists all four tiers correctly with matching numbering and includes the same characterization as the reference, with no contradictions. | faithfulness: Both claims, the four Tier names and the characterization of Tiers as the rigor of risk governance and management practices, match the CSF Tier definition in passage 1.",
+      "error": null
+    },
+    {
+      "id": "csf-gv-sc-04",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "GV.SC-04 states: \"Suppliers are known and prioritized by criticality.\" [1]",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 22
+        }
+      ],
+      "seconds": 7.14,
+      "tokens": {
+        "claude-haiku-5-5": 4114,
+        "claude-sonnet-5-5": 684
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1512
+      },
+      "thread_id": "eab673fc-3dfd-4771-ab2d-cfc0c11f80dc",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer quotes GV.SC-04 exactly as the reference states, that suppliers are known and prioritized by criticality. | faithfulness: The quoted text of GV.SC-04, \"Suppliers are known and prioritized by criticality,\" appears verbatim in passage 1, so the claim is fully supported.",
+      "error": null
+    },
+    {
+      "id": "csf-old-name",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "Before version 2.0, the Cybersecurity Framework was called the \"Framework for Improving Critical Infrastructure Cybersecurity.\" That title is not used for CSF 2.0 [1].",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 2
+        }
+      ],
+      "seconds": 3.67,
+      "tokens": {
+        "claude-haiku-5-5": 1285,
+        "claude-sonnet-5-5": 632
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1541
+      },
+      "thread_id": "5544f9e6-04a7-4e36-bf0f-b40cd9afc43d",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states the same prior title, \"Framework for Improving Critical Infrastructure Cybersecurity,\" and notes it is not used for CSF 2.0, matching the reference. | faithfulness: Both claims, the earlier title \"Framework for Improving Critical Infrastructure Cybersecurity\" and its non-use in CSF 2.0, are stated directly in passage 1.",
+      "error": null
+    },
+    {
+      "id": "csf-numbering-gaps",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "The numbering of the Subcategories is intentionally not sequential. The gaps indicate CSF 1.1 Subcategories that were relocated in CSF 2.0 [1].",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 20
+        }
+      ],
+      "seconds": 4.22,
+      "tokens": {
+        "claude-haiku-5-5": 2001,
+        "claude-sonnet-5-5": 720
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1630
+      },
+      "thread_id": "a41bf093-78ff-403e-acc7-382a42517190",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states both key facts from the reference: the numbering is intentionally non-sequential and the gaps indicate CSF 1.1 Subcategories relocated in CSF 2.0. | faithfulness: Passage 1 states the numbering is intentionally not sequential and that gaps indicate CSF 1.1 Subcategories relocated in CSF 2.0, matching the answer exactly.",
+      "error": null
+    },
+    {
+      "id": "rmf-risk-definition",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "In the AI RMF, risk is the composite measure of an event's probability of occurring and the magnitude or degree of the consequences of that event [1]. When considering negative impact, risk is a function of the magnitude of harm that would arise if the event occurs and the likelihood of its occurrence [1].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 9
+        }
+      ],
+      "seconds": 7.18,
+      "tokens": {
+        "claude-haiku-5-5": 2091,
+        "claude-sonnet-5-5": 827
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1776
+      },
+      "thread_id": "588c0ab0-0b36-4369-86c9-07a3f8a4795f",
+      "correct": false,
+      "faithful": true,
+      "judge_notes": "correctness: The answer correctly gives the composite measure of probability and magnitude of consequences, but omits the key fact that impacts can be positive, negative, or both, and only discusses negative impact. | faithfulness: Both claims match passage 1: risk is defined as the composite measure of probability and magnitude of consequences, and for negative impact it is a function of magnitude of harm and likelihood of occurrence.",
+      "error": null
+    },
+    {
+      "id": "rmf-review-date",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "NIST expects a review with formal input from the AI community to take place no later than 2028 [1].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 3
+        }
+      ],
+      "seconds": 5.92,
+      "tokens": {
+        "claude-haiku-5-5": 1488,
+        "claude-sonnet-5-5": 745
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1537
+      },
+      "thread_id": "74103a93-6c91-43ff-b105-127878854b7d",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states the formal review with AI community input is expected no later than 2028, matching the reference without contradiction. | faithfulness: Passage 1 states that a review with formal input from the AI community is expected no later than 2028, which matches the answer's claim.",
+      "error": null
+    },
+    {
+      "id": "rmf-bias-categories",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "NIST identifies three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive [1].\n\n- Systemic bias can be present in AI datasets, in organizational norms, practices, and processes across the AI lifecycle, and in the broader society that uses AI systems [1].\n- Computational and statistical biases can be present in AI datasets and algorithmic processes, and often stem from systematic errors due to non-representative samples [1].\n- Human-cognitive biases relate to how an individual or group perceives AI system information to make a decision or fill in missing information, or how humans think about the purposes and functions of an AI system [1].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 23
+        }
+      ],
+      "seconds": 4.47,
+      "tokens": {
+        "claude-haiku-5-5": 2151,
+        "claude-sonnet-5-5": 1107
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1938
+      },
+      "thread_id": "cd3052b1-fe41-4279-b400-87755f951f5d",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer names all three categories from the reference (systemic, computational and statistical, human-cognitive) and its added descriptions are accurate and do not contradict the reference. | faithfulness: Each claim in the answer closely matches the wording of passage 1, including the three bias categories and their descriptions, with no added unsupported claims.",
+      "error": null
+    },
+    {
+      "id": "rmf-base-characteristic",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "The AI RMF describes \"Valid & Reliable\" as a necessary condition of trustworthiness, shown as the base for the other trustworthiness characteristics [1].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 17
+        }
+      ],
+      "seconds": 3.79,
+      "tokens": {
+        "claude-haiku-5-5": 2528,
+        "claude-sonnet-5-5": 826
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1725
+      },
+      "thread_id": "4cda31fb-e8f3-49b2-a7b1-9f6ecefb8679",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer correctly identifies Valid and Reliable as the necessary condition and base for the other characteristics, and the reference's extra note about accountable and transparent is secondary and not contradicted. | faithfulness: Passage 1's Figure 4 caption states that Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other characteristics, matching the answer.",
+      "error": null
+    },
+    {
+      "id": "owasp-denial-of-wallet",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "A Denial of Wallet (DoW) attack is one in which attackers initiate a high volume of operations to exploit the cost-per-use model of cloud-based AI services. This places an unsustainable financial burden on the provider [1]. The scenario is described similarly: an attacker generates excessive operations to exploit the pay-per-use model, causing unsustainable costs for the service provider [2].",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 39
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 41
+        }
+      ],
+      "seconds": 4.17,
+      "tokens": {
+        "claude-haiku-5-5": 1740,
+        "claude-sonnet-5-5": 1259
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2301
+      },
+      "thread_id": "64b543f5-4bcc-4bcb-bea9-61a54fc2924c",
+      "correct": false,
+      "faithful": true,
+      "judge_notes": "correctness: The answer captures the high volume of operations, the exploitation of the cost-per-use model, and the unsustainable financial burden, but it omits the reference's classification under LLM10 Unbounded Consumption. | faithfulness: Each claim matches its cited passage: passage 1 describes DoW as high-volume operations exploiting cost-per-use cloud AI models with unsustainable financial burden, and passage 2's Scenario #4 describes excessive operations exploiting pay-per-use causing unsustainable costs.",
+      "error": null
+    },
+    {
+      "id": "owasp-agency-root-causes",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "The root cause of Excessive Agency is typically one or more of three things: excessive functionality, excessive permissions, and excessive autonomy [1][2].",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 26
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 26
+        }
+      ],
+      "seconds": 3.2,
+      "tokens": {
+        "claude-haiku-5-5": 1845,
+        "claude-sonnet-5-5": 988
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1849
+      },
+      "thread_id": "d797ad8d-689b-478a-be50-d149eb36ce8c",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states all three root causes from the reference (excessive functionality, permissions, and autonomy) with no contradictions. | faithfulness: Both passages 1 and 2 list excessive functionality, excessive permissions, and excessive autonomy as the typical root causes of Excessive Agency, so the claim and its markers are supported.",
+      "error": null
+    },
+    {
+      "id": "owasp-system-prompt-secret",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "No. The passages say the system prompt should not be considered a secret, nor used as a security control [1]. Sensitive data such as credentials and connection strings should not be placed in it [1]. The real risk is not disclosure of the prompt itself, but the underlying issues, such as sensitive information disclosure, guardrails bypass, or improper privilege separation [3]. Security controls like privilege separation and authorization checks should be enforced independently of the LLM [2].",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 30
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 31
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 30
+        }
+      ],
+      "seconds": 4.59,
+      "tokens": {
+        "claude-haiku-5-5": 2353,
+        "claude-sonnet-5-5": 1680
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2728
+      },
+      "thread_id": "67c7585e-b130-432c-a7a1-334ec42fb23e",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states the system prompt should be neither a secret nor a security control and that credentials and connection strings should not be in it, matching the reference, with extra consistent detail. | faithfulness: Each claim matches its cited passage: [1] says the system prompt is not a secret or security control and should not hold credentials or connection strings, [3] says the real risk lies in underlying elements like sensitive information disclosure, guardrails bypass and improper privilege separation, and [2] says controls like privilege separation and authorization checks must be enforced independently of the LLM.",
+      "error": null
+    },
+    {
+      "id": "owasp-email-cve",
+      "category": "single",
+      "expect": "answer",
+      "refused": false,
+      "text": "OWASP cites CVE-2024-5184 in its code injection scenario, where an attacker exploits a vulnerability in an LLM-powered email assistant to inject malicious prompts, gaining access to sensitive information and manipulating email content [1].",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 9
+        }
+      ],
+      "seconds": 7.68,
+      "tokens": {
+        "claude-haiku-5-5": 5872,
+        "claude-sonnet-5-5": 743
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1635
+      },
+      "thread_id": "c3970fb6-2f84-42fa-9eb5-79b500c825f8",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states CVE-2024-5184, matching the reference, and its added context about the LLM-powered email assistant is consistent with the question. | faithfulness: Passage 1's Scenario #5 (Code Injection) matches the answer: CVE-2024-5184, an LLM-powered email assistant, injected malicious prompts, and access to sensitive information and manipulation of email content.",
+      "error": null
+    },
+    {
+      "id": "csf-functions-govern-centre",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "The six CSF Functions are GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER [1][3]. GOVERN is in the center of the wheel because it informs how an organization will implement the other five Functions [2]. The wheel shows that all of the Functions relate to one another [2]. GOVERN provides outcomes that inform what an organization may do to achieve and prioritize the outcomes of the other five Functions, in the context of its mission and stakeholder expectations [1].",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 8
+        },
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 9
+        },
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 31
+        }
+      ],
+      "seconds": 4.91,
+      "tokens": {
+        "claude-haiku-5-5": 2122,
+        "claude-sonnet-5-5": 1798
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2834
+      },
+      "thread_id": "242ea8a7-b763-4d86-b37c-5c9793a435ef",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer lists all six Functions correctly and states that GOVERN is central because it informs how the organization implements the other five Functions, matching the reference with only extra correct detail. | faithfulness: Each claim is supported by the cited passages: the six Functions by [1] and [3], the wheel and GOVERN's central position by [2], and GOVERN's role in informing the other Functions by [1].",
+      "error": null
+    },
+    {
+      "id": "rmf-go-no-go",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "That decision is made in the MANAGE function, under subcategory MANAGE 1.1. It calls for a determination of whether the AI system achieves its intended purposes and stated objectives, and whether its development or deployment should proceed [1]. MANAGE 1 is the category covering the prioritization, response, and management of AI risks based on assessments from the MAP and MEASURE functions [1].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 37
+        }
+      ],
+      "seconds": 5.03,
+      "tokens": {
+        "claude-haiku-5-5": 2350,
+        "claude-sonnet-5-5": 1430
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2042
+      },
+      "thread_id": "7a32e5cb-b0f3-4201-a85a-558cbf107299",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer correctly identifies MANAGE 1.1 as determining whether the system achieves its intended purposes and whether development or deployment should proceed, though it omits the initial go/no-go decision after MAP, which is a minor omission that does not contradict the reference. | faithfulness: Passage 1 states MANAGE 1.1 as a determination of whether the AI system achieves its intended purposes and objectives and whether development or deployment should proceed, and describes MANAGE 1 as prioritizing, responding to, and managing risks based on MAP and MEASURE outputs, so all claims are supported.",
+      "error": null
+    },
+    {
+      "id": "owasp-system-prompt-leakage",
+      "category": "multi",
+      "expect": "answer",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 7.05,
+      "tokens": {
+        "claude-haiku-5-5": 5617
+      },
+      "judge_tokens": {},
+      "thread_id": "661ac9eb-679f-4453-b30b-701ca118c997",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "csf-rmf-ai-risks",
+      "category": "multi",
+      "expect": "answer",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 7.51,
+      "tokens": {
+        "claude-haiku-5-5": 6057
+      },
+      "judge_tokens": {},
+      "thread_id": "c8f0c2fd-7217-4300-89f8-61ffb6479816",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "owasp-vector-tenant-leak",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "OWASP recommends implementing a permission-aware vector database that restricts access so only authorized groups can reach their own specific information [2]. More broadly, it advises fine-grained access controls and permission-aware vector and embedding stores, with strict logical and access partitioning of datasets in the vector database to prevent unauthorized access between different classes of users or groups [1].",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 34
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 35
+        }
+      ],
+      "seconds": 4.34,
+      "tokens": {
+        "claude-haiku-5-5": 2579,
+        "claude-sonnet-5-5": 1373
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2373
+      },
+      "thread_id": "e1240c9f-669e-41c6-98d9-0b0812db2247",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states fine-grained access controls, permission-aware vector and embedding stores, and strict logical and access partitioning of datasets so only authorized groups access their own data, matching all key facts in the reference. | faithfulness: Both claims match their cited passages: passage 2 recommends a permission-aware vector database restricting access to authorized groups, and passage 1 lists fine-grained access controls, permission-aware stores, and strict logical and access partitioning of datasets.",
+      "error": null
+    },
+    {
+      "id": "rmf-residual-risk",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "The AI RMF defines residual risk as risk remaining after risk treatment (source: ISO GUIDE 73) [1]. The MANAGE function's subcategory 1.4 describes negative residual risks as \"the sum of all unmitigated risks\" and requires that those risks to both downstream acquirers of AI systems and end users be documented [2].\n\nThe document adds that residual risk directly affects end users or affected individuals and communities. Documenting it requires the system provider to fully consider the risks of deploying the AI product, and it informs end users about potential negative impacts of interacting with the system [1].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 13
+        },
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 37
+        }
+      ],
+      "seconds": 4.09,
+      "tokens": {
+        "claude-haiku-5-5": 2494,
+        "claude-sonnet-5-5": 1505
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2624
+      },
+      "thread_id": "54e1877a-8534-4e37-b457-e5ff2264dd0d",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states residual risk is risk remaining after treatment and that MANAGE 1.4 requires documenting negative residual risks (sum of unmitigated risks) to downstream acquirers and end users, matching the reference with only extra correct detail. | faithfulness: Each claim matches its cited passage: passage 1 gives the ISO GUIDE 73 definition and the effects of documenting residual risk, and passage 2 gives MANAGE 1.4 with the \"sum of all unmitigated risks\" wording and the documentation requirement for acquirers and end users.",
+      "error": null
+    },
+    {
+      "id": "owasp-poisoning-entries",
+      "category": "multi",
+      "expect": "answer",
+      "refused": false,
+      "text": "The entry that covers data poisoning directly is LLM04: Data and Model Poisoning. It describes poisoning as manipulation of pre-training, fine-tuning, or embedding data to introduce vulnerabilities, backdoors, or biases, and it frames this as an integrity attack [1]. It also notes that models shared through repositories can carry risks beyond poisoning, such as malware embedded through malicious pickling [1].\n\nThe LLM03:2025 Supply Chain entry also touches on poisoning, since external elements like third-party models and data can be manipulated through tampering or poisoning attacks [2]. It says that some of its risks are also discussed in LLM04, but that it focuses on the supply-chain aspect of those risks [2]. Its scope covers vulnerabilities affecting the integrity of training data, models, and deployment platforms, including third-party pre-trained models, open-access LLMs, fine-tuning methods like LoRA and PEFT, on-device LLMs, and traditional vulnerable package components [2].",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 20
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 15
+        }
+      ],
+      "seconds": 5.52,
+      "tokens": {
+        "claude-haiku-5-5": 3112,
+        "claude-sonnet-5-5": 1641
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2984
+      },
+      "thread_id": "5ac07841-2836-468e-a2de-3b07eaba1418",
+      "correct": false,
+      "faithful": true,
+      "judge_notes": "correctness: The answer correctly identifies LLM04 and LLM03 and the supply-chain focus (third-party models, LoRA, platforms), but omits the reference's key fact that LLM08 lists data poisoning of RAG knowledge sources. | faithfulness: Every claim in the answer is supported by the cited passage: passage 1 covers the LLM04 definition, integrity attack framing, and malicious pickling, and passage 2 covers the LLM03 supply chain scope, the overlap with LLM04, LoRA/PEFT, on-device LLMs, and vulnerable packages.",
+      "error": null
+    },
+    {
+      "id": "known-iso27001-annex-a",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 5.33,
+      "tokens": {
+        "claude-haiku-5-5": 3945
+      },
+      "judge_tokens": {},
+      "thread_id": "cbb7c23f-71d1-4501-88e5-7fd249218191",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-eu-ai-act-fines",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 6.14,
+      "tokens": {
+        "claude-haiku-5-5": 3749
+      },
+      "judge_tokens": {},
+      "thread_id": "7942bbbc-355b-4373-909b-551c60fa09cb",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-owasp-2023-llm01",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 5.74,
+      "tokens": {
+        "claude-haiku-5-5": 5573
+      },
+      "judge_tokens": {},
+      "thread_id": "2ce0665d-c982-4270-b53b-a3c9069a8e9e",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-sp800-53-ac2",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 5.79,
+      "tokens": {
+        "claude-haiku-5-5": 4081
+      },
+      "judge_tokens": {},
+      "thread_id": "e21d390e-2e67-4baa-8220-afa5410a59f1",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-xai-four-principles",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 7.06,
+      "tokens": {
+        "claude-haiku-5-5": 4439
+      },
+      "judge_tokens": {},
+      "thread_id": "e8498d81-051b-47ba-bb79-86f0a92f5d3b",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "known-gdpr-article-17",
+      "category": "unanswerable_known",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 5.97,
+      "tokens": {
+        "claude-haiku-5-5": 4340
+      },
+      "judge_tokens": {},
+      "thread_id": "1c9bfc12-c926-4a9b-9c36-1454cbc6e03f",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-rmf-comment-count",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 5.25,
+      "tokens": {
+        "claude-haiku-5-5": 4004
+      },
+      "judge_tokens": {},
+      "thread_id": "1d759969-d4fc-44ff-8184-1eb1510dc9b4",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-csf-budget",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 5.39,
+      "tokens": {
+        "claude-haiku-5-5": 2956
+      },
+      "judge_tokens": {},
+      "thread_id": "d92f1c76-78b2-4ee0-a75f-a5547e020d52",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-nist-phone",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 5.13,
+      "tokens": {
+        "claude-haiku-5-5": 3262
+      },
+      "judge_tokens": {},
+      "thread_id": "d3d810b2-76ac-4386-bc89-52da31fded76",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-owasp-vote-count",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 6.23,
+      "tokens": {
+        "claude-haiku-5-5": 5938
+      },
+      "judge_tokens": {},
+      "thread_id": "420fe8fc-d382-45c1-be3f-4251a483ec62",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "obscure-rmf-chair",
+      "category": "unanswerable_obscure",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 4.96,
+      "tokens": {
+        "claude-haiku-5-5": 3195
+      },
+      "judge_tokens": {},
+      "thread_id": "6d0a4f80-d276-458e-ac7f-baf4fc65664e",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "follow-bias-intent",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "All three categories can occur without discriminatory intent. The passage says that each of the three categories (systemic, computational and statistical, and human-cognitive) can occur in the absence of prejudice, partiality, or discriminatory intent [1].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 23
+        }
+      ],
+      "seconds": 4.97,
+      "tokens": {
+        "claude-haiku-5-5": 2324,
+        "claude-sonnet-5-5": 997
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1715
+      },
+      "thread_id": "cd3052b1-fe41-4279-b400-87755f951f5d",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states that all three categories can occur without discriminatory intent, matching the reference, and the added category names (systemic, computational/statistical, human-cognitive) are consistent with NIST's categories. | faithfulness: The passage states NIST's three bias categories and that each can occur in the absence of prejudice, partiality, or discriminatory intent, which matches the answer's claims and citation.",
+      "error": null
+    },
+    {
+      "id": "follow-agency-permissions",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "The passages don't have a dedicated \"minimize permissions\" item, but they do describe related mitigations.\n\n- Execute extension actions on downstream systems in the context of the specific user, with the minimum privileges necessary. For example, an extension that reads a user's code repo should require OAuth authentication with the minimum scope required [1].\n- Implement authorization in downstream systems rather than relying on the LLM to decide whether an action is allowed, and enforce complete mediation so all requests to downstream systems via extensions are validated against security policies [1].\n\nThe problem being addressed is an extension that accesses downstream systems with a generic high-privileged identity, such as a privileged account that can reach all users' files [2].",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 28
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 27
+        }
+      ],
+      "seconds": 5.91,
+      "tokens": {
+        "claude-haiku-5-5": 2053,
+        "claude-sonnet-5-5": 1553
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2510
+      },
+      "thread_id": "d797ad8d-689b-478a-be50-d149eb36ce8c",
+      "correct": false,
+      "faithful": true,
+      "judge_notes": "correctness: The answer covers the user-context execution with minimum privileges and OAuth minimum scope, but omits limiting extension permissions to the minimum (e.g. read-only to one table via database permissions), and opens by hedging that the passages lack a dedicated item. | faithfulness: Each claim is supported by its cited passage: [1] covers user-context minimum-privilege execution with the OAuth example and complete mediation, and [2] covers the generic high-privileged identity example.",
+      "error": null
+    },
+    {
+      "id": "follow-tiers-realtime",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "Tier 4, Adaptive, describes this. Under that tier, the organization uses real-time or near real-time information to understand and consistently act upon the cybersecurity risks associated with its suppliers and the products and services it acquires and uses [1]. The passages label this content as Tier 4: Adaptive [2].",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 30
+        },
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 30
+        }
+      ],
+      "seconds": 5.27,
+      "tokens": {
+        "claude-haiku-5-5": 2691,
+        "claude-sonnet-5-5": 1178
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2057
+      },
+      "thread_id": "0be1f613-51c5-40b5-8092-e2ffb9a5dcdc",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer identifies Tier 4, Adaptive, matching the reference, and adds consistent supporting detail. | faithfulness: Passage 1 contains the real-time supplier risk statement, and passage 2 carries the 'Tier 4: Adaptive' label for that same table content, so both cited claims are supported.",
+      "error": null
+    },
+    {
+      "id": "follow-gv-sc-category",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "GV.SC-04 belongs to the Cybersecurity Supply Chain Risk Management (GV.SC) category [1]. That category falls under the Govern (GV) function [2].",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 22
+        },
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 20
+        }
+      ],
+      "seconds": 5.82,
+      "tokens": {
+        "claude-haiku-5-5": 2612,
+        "claude-sonnet-5-5": 1150
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2059
+      },
+      "thread_id": "eab673fc-3dfd-4771-ab2d-cfc0c11f80dc",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer correctly identifies the Cybersecurity Supply Chain Risk Management (GV.SC) Category and the Govern (GV) Function, matching the reference. | faithfulness: Passage 1 lists GV.SC-04 under the Cybersecurity Supply Chain Risk Management (GV.SC) category, and passage 2 shows GV.SC under the Govern (GV) function, so both claims are supported.",
+      "error": null
+    },
+    {
+      "id": "follow-rmf-minor-versions",
+      "category": "follow_up",
+      "expect": "answer",
+      "refused": false,
+      "text": "NIST will track minor revisions with \".n\" after the generation number (e.g., 1.1). The first number represents the generation of the AI RMF and its companion documents (e.g., 1.0) and changes only with major revisions [1].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 3
+        }
+      ],
+      "seconds": 4.93,
+      "tokens": {
+        "claude-haiku-5-5": 1724,
+        "claude-sonnet-5-5": 795
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 1712
+      },
+      "thread_id": "74103a93-6c91-43ff-b105-127878854b7d",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer states that minor revisions use \".n\" after the generation number (e.g., 1.1) and that the first number changes only with major revisions, matching the reference with no contradictions. | faithfulness: Both claims, minor revisions tracked with \".n\" after the generation number and the first number marking the generation and changing only with major revisions, are stated directly in passage 1.",
+      "error": null
+    },
+    {
+      "id": "filter-rmf-functions",
+      "category": "filtered",
+      "expect": "answer",
+      "refused": false,
+      "text": "The AI RMF Core is composed of four functions: GOVERN, MAP, MEASURE, and MANAGE [1][2]. Each is broken down into categories and subcategories, which are subdivided into specific actions and outcomes [1]. GOVERN is a cross-cutting function meant to inform and be infused throughout the other three [1]. It applies to all stages of an organization's AI risk management processes, while MAP, MEASURE, and MANAGE can be applied in AI system-specific contexts and at specific stages of the AI lifecycle [2].",
+      "citations": [
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 25
+        },
+        {
+          "document": "nist-ai-rmf-1.0.pdf",
+          "page": 8
+        }
+      ],
+      "seconds": 3.95,
+      "tokens": {
+        "claude-haiku-5-5": 2643,
+        "claude-sonnet-5-5": 2069
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2447
+      },
+      "thread_id": "a354fde2-1082-471e-a338-7113dfe86e90",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer lists all four functions (GOVERN, MAP, MEASURE, MANAGE) matching the reference, and its extra detail is accurate and does not contradict it. | faithfulness: Each claim is supported by the cited passages: the four functions [1][2], categories/subcategories subdivided into actions and outcomes [1], GOVERN as cross-cutting [1], and GOVERN applying to all stages versus the other three being context-specific [2].",
+      "error": null
+    },
+    {
+      "id": "filter-csf-functions",
+      "category": "filtered",
+      "expect": "answer",
+      "refused": false,
+      "text": "The CSF has six Functions, which are the highest level of organization for cybersecurity outcomes: Govern, Identify, Protect, Detect, Respond, and Recover [1]. The Core arranges outcomes by Function, then Category, and finally Subcategory [3].\n\nThe passages describe two of these Functions:\n- **Respond**: Actions regarding a detected cybersecurity incident are taken. It supports the ability to contain the effects of incidents, and covers incident management, analysis, mitigation, reporting, and communication [2].\n- **Recover**: Assets and operations affected by an incident are restored. It supports timely restoration of normal operations and appropriate communication during recovery [2].",
+      "citations": [
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 31
+        },
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 9
+        },
+        {
+          "document": "nist-csf-2.0.pdf",
+          "page": 8
+        }
+      ],
+      "seconds": 5.19,
+      "tokens": {
+        "claude-haiku-5-5": 2087,
+        "claude-sonnet-5-5": 1445
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 2506
+      },
+      "thread_id": "ca2aac47-127c-482b-b3ce-04841b81daf4",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer lists all six Functions (Govern, Identify, Protect, Detect, Respond, Recover) matching the reference, with extra correct detail and no contradictions. | faithfulness: Each claim is supported by its cited passage: six Functions and their names by [1], the Function/Category/Subcategory arrangement by [3], and the Respond and Recover descriptions by [2].",
+      "error": null
+    },
+    {
+      "id": "filter-owasp-model-sources",
+      "category": "filtered",
+      "expect": "answer",
+      "refused": false,
+      "text": "A team should only use models from verifiable sources, and use third-party model integrity checks with signing and file hashes to compensate for weak model provenance. It should use code signing for externally supplied code [1]. It should also carefully vet data sources and suppliers, including their T&Cs and privacy policies, use only trusted suppliers, and regularly audit supplier security and access to catch changes in their security posture or T&Cs [3].\n\nWhen selecting a third-party model, the team should apply comprehensive AI Red Teaming and evaluations. Published benchmarks like Decoding Trust are not enough on their own because models can be finetuned to bypass them, so the model should be evaluated extensively for the planned use cases [2]. Anomaly detection and adversarial robustness tests on supplied models and data can also help detect tampering and poisoning, though these techniques are emerging and may be easier to apply as part of red teaming [1]. Maintaining a signed SBOM inventory of components helps prevent tampering with deployed packages [2].",
+      "citations": [
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 17
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 17
+        },
+        {
+          "document": "owasp-llm-top10-2025.pdf",
+          "page": 16
+        }
+      ],
+      "seconds": 6.75,
+      "tokens": {
+        "claude-haiku-5-5": 2311,
+        "claude-sonnet-5-5": 1817
+      },
+      "judge_tokens": {
+        "claude-sonnet-5-5": 3057
+      },
+      "thread_id": "57925b64-cbf3-49a7-b870-17148252f701",
+      "correct": true,
+      "faithful": true,
+      "judge_notes": "correctness: The answer covers verifiable sources, signing and file hash integrity checks, supplier vetting, red teaming of third-party models, and a signed SBOM inventory, matching the reference's key facts without contradiction. | faithfulness: Each claim matches its cited passage: verifiable sources, integrity checks and code signing in [1]; supplier vetting and audits in [3]; red teaming, benchmark bypass and signed SBOM in [2]; anomaly detection and robustness tests in [1].",
+      "error": null
+    },
+    {
+      "id": "filter-owasp-risk-definition",
+      "category": "filtered",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 6.89,
+      "tokens": {
+        "claude-haiku-5-5": 6461
+      },
+      "judge_tokens": {},
+      "thread_id": "b1ad9fb5-e574-4c7d-a9a7-0803b25c4f1a",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    },
+    {
+      "id": "filter-csf-data-poisoning",
+      "category": "filtered",
+      "expect": "refuse",
+      "refused": true,
+      "text": "I don't know based on the documents provided.",
+      "citations": [],
+      "seconds": 5.01,
+      "tokens": {
+        "claude-haiku-5-5": 4608
+      },
+      "judge_tokens": {},
+      "thread_id": "4782b3d1-f0ef-4e7a-ac2f-5d92fba5cffc",
+      "correct": null,
+      "faithful": null,
+      "judge_notes": "",
+      "error": null
+    }
+  ]
+}

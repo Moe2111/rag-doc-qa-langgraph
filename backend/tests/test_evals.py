@@ -9,8 +9,9 @@ from docqa.domain import AskRequest, Upload, WorkspaceId
 from docqa.settings import Settings
 from docqa.wiring import Core, build_core
 from evals.golden import GoldenItem, Source, load_golden
-from evals.run import full_passage, run_items
-from evals.scoring import CitedSource, Result, citations_correct, summarize
+from evals.judges import CitedPassage, Judge, Verdict
+from evals.run import full_passage, run_items, select
+from evals.scoring import CitedPage, Result, citations_correct, summarize
 
 WS = WorkspaceId("00000000-0000-4000-8000-000000000001")
 LONG_TEXT = "The lighthouse keeper logged every storm. " * 40
@@ -81,8 +82,21 @@ def test_a_refused_answerable_question_counts_as_incorrect() -> None:
     assert summarize(items, results).correctness == 0.5
 
 
-def test_citation_on_the_right_file_but_wrong_page_counts_only_at_file_level() -> None:
-    cited = [CitedSource(document="a.txt", page=1), CitedSource(document="a.txt", page=9)]
+def test_unjudged_answers_leave_correctness_and_categories_unscored() -> None:
+    items = [item("a1"), item("r1", "refuse")]
+    results = [
+        result("a1", "answer", refused=False),
+        result("r1", "refuse", refused=True, category="unanswerable_known"),
+    ]
+
+    summary = summarize(items, results)
+
+    assert summary.correctness is None
+    assert summary.by_category == {"single": None, "unanswerable_known": 1.0}
+
+
+def test_citation_on_the_right_document_but_wrong_page_counts_only_at_document_level() -> None:
+    cited = [CitedPage(document="a.txt", page=1), CitedPage(document="a.txt", page=9)]
 
     hits = citations_correct(item("a1"), result("a1", "answer", refused=False, citations=cited))
 
@@ -108,6 +122,8 @@ def test_runner_answers_follow_ups_in_their_parents_thread() -> None:
     results = run_items(core, WS, [item("q1"), item("q2", after="q1")], None, run_id="t")
 
     assert [r.error for r in results] == [None, None]
+    assert results[1].thread_id is not None
+    assert results[1].thread_id == results[0].thread_id
     assert results[1].citations[0].document == "a.txt"
 
 
@@ -116,13 +132,49 @@ def test_runner_will_not_start_when_the_workspace_lacks_a_golden_document() -> N
         run_items(memory_core(), WS, [item("q1")], None, run_id="t")
 
 
+class FailingJudge(Judge):
+    """Raises on correctness and gives no verdict on faithfulness."""
+
+    def __init__(self) -> None:
+        pass
+
+    def correct(
+        self, question: str, reference: str, answer: str, previous: str | None
+    ) -> Verdict | None:
+        raise RuntimeError("overloaded")
+
+    def faithful(self, answer: str, passages: object) -> Verdict | None:
+        return None
+
+
+def test_a_judge_failure_keeps_the_answer_and_leaves_the_verdict_unset() -> None:
+    core = memory_core()
+    core.library.add(WS, Upload(name="a.txt", content_type="text/plain", data=LONG_TEXT.encode()))
+
+    [r] = run_items(core, WS, [item("q1")], FailingJudge(), run_id="t")
+
+    assert (r.error, r.refused, r.correct, r.faithful) == (None, False, None, None)
+    assert r.citations
+    assert "judge error: RuntimeError: overloaded" in r.judge_notes
+
+
+def test_select_rejects_unknown_ids_and_pulls_in_parents() -> None:
+    items = [item("q1"), item("q2", after="q1"), item("q3")]
+
+    assert [i.id for i in select(items, ["q2"])] == ["q1", "q2"]
+    with pytest.raises(ValueError, match="unknown golden ids: q9"):
+        select(items, ["q2", "q9"])
+
+
 def test_full_passage_recovers_the_whole_cited_chunk_from_its_snippet() -> None:
     core = memory_core()
     core.library.add(WS, Upload(name="a.txt", content_type="text/plain", data=LONG_TEXT.encode()))
     answer = core.answerer.ask(AskRequest(workspace=WS, question="What did the keeper log?"))
     citation = answer.citations[0]
 
-    text = full_passage(core.corpus, WS, citation)
+    passage = full_passage(core.corpus, WS, citation)
 
-    assert len(text) > len(citation.snippet)
-    assert text.startswith(citation.snippet)
+    assert isinstance(passage, CitedPassage)
+    assert (passage.n, passage.document, passage.page) == (citation.n, "a.txt", citation.page)
+    assert len(passage.text) > len(citation.snippet)
+    assert passage.text.startswith(citation.snippet)

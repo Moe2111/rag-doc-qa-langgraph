@@ -224,7 +224,7 @@ rag-doc-qa-langgraph/
 │   ├── scripts/                  # seed_sample.py (sample workspace), ingest.py, ask_live.py
 │   └── evals/                    # code: golden.py, scoring.py, judges.py, run.py, v1.py (v1 baseline)
 ├── evals/                        # data: corpus/, golden.jsonl, results/, RESULTS.md; v1/run_v1.mts drives v1
-├── frontend/                     # v1 page, ported
+├── frontend/                     # v1's page, ported: app/page.tsx, components/, lib/ (api client, citations, workspace)
 ├── infra/bootstrap.sh
 ├── docs/ARCHITECTURE.md, GLOSSARY.md, adr/
 ├── CODING_STANDARDS.md, RUNBOOK.md
@@ -322,9 +322,16 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | `DOCQA_TOP_K`, `DOCQA_MAX_REWRITES` | `4`, `1` | answering |
 | `DOCQA_DAILY_QUESTION_CAP` | `100` | quota |
 | `DOCQA_SAMPLE_WORKSPACE`, `DOCQA_ADMIN_KEY` | UUID, secret | server |
-| `DOCQA_CORS_ORIGINS` | Vercel URL | server |
+| `DOCQA_CORS_ORIGINS` | `["https://<app>.vercel.app"]`, a JSON list of exact origins | server |
 | `DOCQA_ADAPTERS` | `live` or `memory` | wiring |
 | `DOCQA_JUDGE_MODEL`, `DOCQA_JUDGE_EFFORT` | `claude-sonnet-5-5`, `low` | evals only |
+
+**Frontend variables** (set in Vercel; inlined into the browser bundle at build time, so public by definition and a change needs a redeploy)
+
+| Variable | Example | Used by |
+| --- | --- | --- |
+| `NEXT_PUBLIC_DOCQA_API_URL` | the Container App's https URL, no trailing slash | `lib/api.ts`; a Vercel build fails without it |
+| `NEXT_PUBLIC_DOCQA_SAMPLE_WORKSPACE` | the sample workspace's UUID | `lib/workspace.ts`; blank hides the "Sample documents" tab |
 
 ## Quality: tests, evals and tracing
 
@@ -332,6 +339,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | --- | --- | --- | --- |
 | ruff, pyright strict, import-linter | Types, patterns, module boundaries | Every push | No |
 | Unit tests (memory adapters) | Routing, citation checks, IDs, re-upload, API contract | Every push | No |
+| Frontend unit tests (vitest, `frontend/lib/`) | API client: error codes, wake-up bounds, no resent POSTs, expired threads; citation marker splitting; workspace IDs | Every push | No |
 | Contract tests (pgvector service container, fake embedder) | Postgres adapter = memory adapter; isolation; atomic replace; `PostgresSaver` threads | Every push | No |
 | Evals (in-process via `build_core()`) | Quality, refusals, citations, latency, cost | Manual, and before merging prompt/model/chunking/`k` changes | Yes |
 | Tracing | What happened on a real request | Always | Yes |
@@ -355,7 +363,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 
 **Tracing:** LangSmith with `workspace_id`, `thread_id`, `request_id` and version as run metadata. Logs are JSON lines without question text.
 
-**CI** (`ci.yml`): `uv sync --locked` → `ruff format --check` + `ruff check` → `pyright` → `lint-imports` → `pytest` (unit + contract, with a `pgvector/pgvector` service container) → Docker build + `/health` smoke test with `DOCQA_ADAPTERS=memory` → frontend `npm ci`, lint, build.
+**CI** (`ci.yml`): `uv sync --locked` → `ruff format --check` + `ruff check` → `pyright` → `lint-imports` → `pytest` (unit + contract, with a `pgvector/pgvector` service container) → Docker build + `/health` smoke test with `DOCQA_ADAPTERS=memory`; in parallel, the frontend job: `npm ci` → ESLint (zero warnings) → `tsc` → vitest → `next build`.
 
 ## Security
 
@@ -364,7 +372,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | Bill abuse | Prepaid Anthropic balance with auto-reload **off** (hard ceiling); global cap of 100 questions/day; per-IP limits (20 questions/min, 10 uploads/hour); upload and question size limits; writer effort `medium` with `max_tokens` 4,096 |
 | Reading another visitor's documents | `workspace_id` in every key and query; SQL only in `corpus`; isolation contract test on every push; threads keyed by workspace |
 | Database exposure | Public endpoint with TLS required, a strong generated password stored as a Container Apps secret, and a firewall that allows your dev IP plus "allow Azure services" (T7: a consumption environment with workload profiles reports no outbound IPs, so the fallback is in use). **Caveat:** "allow Azure services" admits traffic from any Azure customer's resources, not just yours, and consumption outbound IPs can change. Acceptable for a demo with no sensitive data; the real fix is phase 2's managed identity or private networking |
-| Prompt injection | Delimited, untrusted passages; no tools; citation check; UI renders text, never HTML |
+| Prompt injection | Delimited, untrusted passages; no tools; citation check; UI renders text, never HTML (`react/no-danger` is a lint error) |
 | Malicious uploads | Magic-byte type check; size rejected before reading; pypdf only; originals never served |
 | Leaked secrets | Container Apps + GitHub secrets only; `.env` gitignored; secret scanning with push protection; OIDC deploys |
 | Error leakage | 5xx bodies carry a code and request ID only |
@@ -379,7 +387,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 | `ci.yml` | Push and PR | The gates above |
 | `deploy-backend.yml` | Push to `main` touching `backend/` | Build, push to GHCR tagged with the commit SHA, Azure login, `az containerapp update`, smoke-test `/health` |
 | Evals (no workflow) | By hand | `uv run python -m evals.run` locally against the live Postgres and models. Not in Actions: a run spends credit, and the model keys stay out of GitHub (deploys use OIDC only) |
-| Vercel Git integration | Push and PR | Frontend deploys and preview URLs |
+| Vercel Git integration | Push and PR | Frontend deploys and preview URLs; project root `frontend/`. The browser calls the API directly (no Vercel proxy, which would put every visitor behind one IP for the rate limits), so a preview only works once its exact origin is in `DOCQA_CORS_ORIGINS` |
 
 **Azure (`infra/bootstrap.sh`, Spain Central; the API and Postgres must be in the same region):** `rg-docqa`, Container Apps environment `cae-docqa`, app `ca-docqa-api` (0.5 vCPU, 1 GiB, min 0 / max 2 replicas), and Postgres Flexible Server B1MS (32 GB, pgvector extension allow-listed).
 
@@ -390,7 +398,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 
 **Postgres hosting, fallback order (ADR-0013):** Azure B1MS on Students if the 12-month free offer (750 hrs + 32 GB) applies → otherwise Neon free tier. No paid database tier.
 
-**Cold starts:** the UI shows a wake-up message and retries. Set min replicas to 1 before a scheduled demo. **Rollback:** `az containerapp update` with the previous SHA tag, written in `RUNBOOK.md`.
+**Cold starts:** before any request, the UI probes `/health` (free) unless the API answered in the last 4 minutes, backing off for up to 90 s with a wake-up message. Questions and uploads are then sent exactly once, never retried, since they spend credit; reads and deletes get one retry. Set min replicas to 1 before a scheduled demo. **Rollback:** `az containerapp update` with the previous SHA tag, written in `RUNBOOK.md`.
 
 **Monthly cost:** Container Apps, GHCR, Vercel and LangSmith fall within free tiers. Postgres is $0 on the free offer or Neon. S3 is cents. Anthropic is capped by the prepaid balance. Voyage is pay per token.
 
@@ -473,7 +481,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 **Sat Nov 28**
 - T6 Evals (finish): v2 baseline **and** v1 baseline in `RESULTS.md`.
 - T9 README: pitch, diagrams, eval table, ADR links, limitations, local run with `DOCQA_ADAPTERS=memory`.
-- T8 Frontend port: only if time remains. **This is the first cut.**
+- T8 Frontend port: only if time remains. **This is the first cut.** **Done Nov 30:** `frontend/`, CI job, docs; live once the Vercel project and CORS are set (RUNBOOK).
 
 **Each ticket:** GitHub issue → fresh session → implement → code review (security pass for `server`, `library`, prompts) → PR with evidence → merge by risk. One-way doors (schema, ID scheme, API contract) get a manual try-to-break.
 
@@ -500,4 +508,5 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 - [x] `RESULTS.md` with v2 and v1 baselines (Nov 30)
 - [x] README: pitch, diagrams, eval table, ADRs, honest limitations, local run instructions (Nov 30)
 - [x] Green CI badge (in the README)
-- [ ] After Nov 28: frontend live on Vercel (if cut), a 60–90 s demo video, cross-links between the v1 and v2 READMEs
+- [ ] After Nov 28: frontend live on Vercel (code done Nov 30; Vercel project and CORS pending)
+- [ ] After Nov 28: a 60–90 s demo video, cross-links between the v1 and v2 READMEs

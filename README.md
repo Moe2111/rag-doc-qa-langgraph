@@ -12,9 +12,13 @@ and measures both versions on the same 40-question eval set.
 
 ## Try it
 
-The API is live at **https://ca-docqa-api.mangoocean-f6ea863a.spaincentral.azurecontainerapps.io**.
-A read-only sample workspace holds the eval corpus: NIST CSF 2.0, NIST AI RMF 1.0 and the OWASP
-Top 10 for LLM Applications 2025.
+**Open the UI: https://rag-doc-qa-langgraph.vercel.app**. Pick the sample documents (NIST CSF 2.0,
+NIST AI RMF 1.0 and the OWASP Top 10 for LLM Applications 2025) or upload your own, ask, and
+follow the `[n]` links to the cited pages. The API sleeps when idle, so the first load can take up
+to a minute.
+
+The API is live at **https://ca-docqa-api.mangoocean-f6ea863a.spaincentral.azurecontainerapps.io**,
+usable from any HTTP client. A read-only sample workspace holds the eval corpus.
 
 ```sh
 API=https://ca-docqa-api.mangoocean-f6ea863a.spaincentral.azurecontainerapps.io

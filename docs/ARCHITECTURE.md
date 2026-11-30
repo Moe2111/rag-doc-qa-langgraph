@@ -481,7 +481,7 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 **Sat Nov 28**
 - T6 Evals (finish): v2 baseline **and** v1 baseline in `RESULTS.md`.
 - T9 README: pitch, diagrams, eval table, ADR links, limitations, local run with `DOCQA_ADAPTERS=memory`.
-- T8 Frontend port: only if time remains. **This is the first cut.** **Done Nov 30:** `frontend/`, CI job, docs; live once the Vercel project and CORS are set (RUNBOOK).
+- T8 Frontend port: only if time remains. **This is the first cut.** **Done Nov 30:** `frontend/`, CI job, docs; live at https://rag-doc-qa-langgraph.vercel.app (Vercel project and CORS set Nov 30).
 
 **Each ticket:** GitHub issue → fresh session → implement → code review (security pass for `server`, `library`, prompts) → PR with evidence → merge by risk. One-way doors (schema, ID scheme, API contract) get a manual try-to-break.
 
@@ -508,5 +508,5 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 - [x] `RESULTS.md` with v2 and v1 baselines (Nov 30)
 - [x] README: pitch, diagrams, eval table, ADRs, honest limitations, local run instructions (Nov 30)
 - [x] Green CI badge (in the README)
-- [ ] After Nov 28: frontend live on Vercel (code done Nov 30; Vercel project and CORS pending)
+- [x] After Nov 28: frontend live on Vercel (Nov 30: https://rag-doc-qa-langgraph.vercel.app, its origin in `DOCQA_CORS_ORIGINS`)
 - [ ] After Nov 28: a 60–90 s demo video, cross-links between the v1 and v2 READMEs

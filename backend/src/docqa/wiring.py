@@ -1,6 +1,7 @@
 """Composition root: the only place that picks adapters and imports vendor SDKs (ADR-0008)."""
 
 import os
+from dataclasses import dataclass
 from typing import Any, cast
 
 import anthropic
@@ -122,8 +123,19 @@ def _secret_or_none(secret: SecretStr | None) -> str | None:
     return secret.get_secret_value() if secret is not None else None
 
 
-def build_services(settings: Settings) -> Services:
-    """Every adapter for DOCQA_ADAPTERS: memory needs no network and no keys."""
+@dataclass(frozen=True)
+class Core:
+    """The services without the HTTP layer: what evals and scripts drive in-process."""
+
+    corpus: Corpus
+    library: Library
+    answerer: Answerer
+    quota: Quota
+
+
+def build_core(settings: Settings, *, max_upload_bytes: int = MAX_UPLOAD_BYTES) -> Core:
+    """Every adapter for DOCQA_ADAPTERS: memory needs no network and no keys.
+    Only the sample-workspace seed raises max_upload_bytes; the API keeps the default."""
     store: ChunkStore
     quota_store: QuotaStore
     checkpointer: BaseCheckpointSaver[str]
@@ -140,7 +152,7 @@ def build_services(settings: Settings) -> Services:
 
     corpus = Corpus(store, build_embeddings(settings))
     library = Library(
-        corpus, build_blobs(settings), max_bytes=MAX_UPLOAD_BYTES, max_documents=MAX_DOCUMENTS
+        corpus, build_blobs(settings), max_bytes=max_upload_bytes, max_documents=MAX_DOCUMENTS
     )
     answerer = Answerer(
         corpus,
@@ -149,16 +161,34 @@ def build_services(settings: Settings) -> Services:
         top_k=settings.docqa_top_k,
         max_rewrites=settings.docqa_max_rewrites,
     )
+    quota = Quota(quota_store, settings.docqa_daily_question_cap)
+    return Core(corpus=corpus, library=library, answerer=answerer, quota=quota)
+
+
+def build_services(settings: Settings) -> Services:
+    core = build_core(settings)
     sample = settings.docqa_sample_workspace
     return Services(
         version=settings.docqa_version,
-        library=library,
-        answerer=answerer,
-        quota=Quota(quota_store, settings.docqa_daily_question_cap),
+        library=core.library,
+        answerer=core.answerer,
+        quota=core.quota,
         sample_workspace=WorkspaceId(str(sample)) if sample is not None else None,
         admin_key=settings.docqa_admin_key,
         cors_origins=settings.docqa_cors_origins,
         upstream_errors=UPSTREAM_ERRORS,
+    )
+
+
+def build_judge_model(settings: Settings) -> ChatAnthropic:
+    """The evals' judge (ADR-0016: Sonnet at effort low by default). Evals only."""
+    return ChatAnthropic(
+        model_name=settings.docqa_judge_model,
+        max_tokens_to_sample=4096,
+        output_config={"effort": settings.docqa_judge_effort},
+        api_key=_required(settings.anthropic_api_key, "ANTHROPIC_API_KEY"),
+        timeout=None,
+        stop=None,
     )
 
 

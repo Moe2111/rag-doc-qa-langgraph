@@ -14,14 +14,15 @@ from langchain_voyageai import VoyageAIEmbeddings
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from psycopg import Connection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import SecretStr
 
-from docqa.answering import Answerer, ClaudeModels, Models, OfflineModels
+from docqa.answering import Answerer, ClaudeModels, Grade, Models, OfflineModels
 from docqa.corpus import ChunkStore, Corpus, MemoryChunkStore, PostgresChunkStore
-from docqa.domain import WorkspaceId
+from docqa.domain import Answer, Passage, WorkspaceId
 from docqa.library import BlobStore, Library, MemoryBlobStore, S3BlobStore
 from docqa.quota import MemoryQuotaStore, PostgresQuotaStore, Quota, QuotaStore
 from docqa.server import Services, configure_logging, create_app
@@ -84,6 +85,20 @@ def build_models(settings: Settings) -> ClaudeModels:
     return ClaudeModels(writer=writer, small=small)
 
 
+# The Pydantic types at the top level of the answer graph's state, which checkpoints
+# store (ADR-0009). Nested models (Answer's Citations) are rebuilt by validation and
+# need no entry. With an explicit list, reviving a checkpoint imports only these
+# classes, and LangGraph stops warning that its permissive default will be locked down.
+# An unlisted type would come back as a plain dict. A test keeps this list in step
+# with AnswerState.
+CHECKPOINT_TYPES: tuple[type, ...] = (Answer, Grade, Passage)
+
+
+def checkpoint_serde() -> JsonPlusSerializer:
+    """The serializer for every checkpointer: production, memory mode and tests."""
+    return JsonPlusSerializer(allowed_msgpack_modules=CHECKPOINT_TYPES)
+
+
 def build_checkpointer(database_url: str) -> PostgresSaver:
     """PostgresSaver over its own small pool, with the connection settings
     PostgresSaver.from_conn_string uses. setup() creates its tables."""
@@ -95,7 +110,7 @@ def build_checkpointer(database_url: str) -> PostgresSaver:
         open=False,
     )
     pool.open()
-    saver = PostgresSaver(pool)
+    saver = PostgresSaver(pool, serde=checkpoint_serde())
     saver.setup()
     return saver
 
@@ -141,7 +156,8 @@ def build_core(settings: Settings, *, max_upload_bytes: int = MAX_UPLOAD_BYTES) 
     checkpointer: BaseCheckpointSaver[str]
     models: Models
     if settings.docqa_adapters == "memory":
-        store, quota_store, checkpointer = MemoryChunkStore(), MemoryQuotaStore(), InMemorySaver()
+        store, quota_store = MemoryChunkStore(), MemoryQuotaStore()
+        checkpointer = InMemorySaver(serde=checkpoint_serde())
         models = OfflineModels()
     else:
         url = _required(settings.database_url, "DATABASE_URL").get_secret_value()

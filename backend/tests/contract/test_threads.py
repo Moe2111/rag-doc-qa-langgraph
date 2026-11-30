@@ -1,18 +1,38 @@
 """PostgresSaver threads (ADR-0009): a thread survives a restart, and one
 workspace can't reach another's thread. Needs DOCQA_TEST_DATABASE_URL."""
 
+from collections.abc import Generator
+from contextlib import contextmanager
 from uuid import uuid4
 
 import pytest
 from langchain_core.embeddings import DeterministicFakeEmbedding
 from langgraph.checkpoint.postgres import PostgresSaver
+from psycopg import Connection
+from psycopg.rows import DictRow, dict_row
+from psycopg_pool import ConnectionPool
 
 from docqa.answering import Answerer, ThreadNotFound
 from docqa.corpus import Corpus, MemoryChunkStore
 from docqa.domain import AskRequest, WorkspaceId
+from docqa.wiring import checkpoint_serde
 from tests.fakes import ScriptedModels
 
 pytestmark = pytest.mark.postgres
+
+
+@contextmanager
+def _saver(database_url: str) -> Generator[PostgresSaver]:
+    """A one-connection pool like wiring.build_checkpointer's, with production's serializer."""
+    pool: ConnectionPool[Connection[DictRow]] = ConnectionPool(
+        database_url,
+        min_size=1,
+        max_size=1,
+        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+        open=False,
+    )
+    with pool:
+        yield PostgresSaver(pool, serde=checkpoint_serde())
 
 
 def _refusing_models(turns: int) -> ScriptedModels:
@@ -27,11 +47,11 @@ def _answerer(saver: PostgresSaver, models: ScriptedModels) -> Answerer:
 
 def test_a_thread_survives_a_restart(database_url: str) -> None:
     ws = WorkspaceId(str(uuid4()))
-    with PostgresSaver.from_conn_string(database_url) as saver:
+    with _saver(database_url) as saver:
         saver.setup()
         first = _answerer(saver, _refusing_models(1)).ask(AskRequest(workspace=ws, question="Q1"))
 
-    with PostgresSaver.from_conn_string(database_url) as saver:  # a new process, in effect
+    with _saver(database_url) as saver:  # a new process, in effect
         models = _refusing_models(1)
         _answerer(saver, models).ask(
             AskRequest(workspace=ws, question="Q2", thread_id=first.thread_id)
@@ -41,7 +61,7 @@ def test_a_thread_survives_a_restart(database_url: str) -> None:
 
 
 def test_a_thread_is_invisible_to_another_workspace(database_url: str) -> None:
-    with PostgresSaver.from_conn_string(database_url) as saver:
+    with _saver(database_url) as saver:
         saver.setup()
         answerer = _answerer(saver, _refusing_models(2))
         first = answerer.ask(AskRequest(workspace=WorkspaceId(str(uuid4())), question="Q1"))

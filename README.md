@@ -10,6 +10,27 @@ Next.js app) as a Python service on LangGraph, Postgres/pgvector and FastAPI, de
 Container Apps. It fixes v1's limits (no conversation memory, no deletion, one shared corpus)
 and measures both versions on the same 40-question eval set.
 
+## Try it
+
+The API is live at **https://ca-docqa-api.mangoocean-f6ea863a.spaincentral.azurecontainerapps.io**.
+A read-only sample workspace holds the eval corpus: NIST CSF 2.0, NIST AI RMF 1.0 and the OWASP
+Top 10 for LLM Applications 2025.
+
+```sh
+API=https://ca-docqa-api.mangoocean-f6ea863a.spaincentral.azurecontainerapps.io
+SAMPLE=dede8255-fc68-4aea-a810-0790fd93840a
+
+curl $API/health                                   # the first call after idle wakes the app
+curl $API/v1/workspaces/$SAMPLE/documents
+curl -H "Content-Type: application/json" \
+  -d '{"question": "What are the four CSF Tiers?"}' \
+  $API/v1/workspaces/$SAMPLE/ask
+```
+
+Ask a follow-up by sending the `thread_id` from the answer. To use your own documents, make up a
+UUID4 workspace and upload to it. Questions are capped at 100 a day across all users, so `/ask`
+may answer `429 daily_limit_reached`.
+
 ## Results
 
 Same golden set, same judge (`claude-sonnet-5-5`). Full write-up: [`evals/RESULTS.md`](evals/RESULTS.md).

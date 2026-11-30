@@ -89,6 +89,47 @@ Then revert the bad commit on `main`, so the next deploy doesn't bring it back.
 | Rotate a secret | `az containerapp secret set -n ca-docqa-api -g rg-docqa --secrets anthropic-api-key=<new>`, then `az containerapp revision restart` on the active revision |
 | Change a setting | `az containerapp update -n ca-docqa-api -g rg-docqa --set-env-vars DOCQA_DAILY_QUESTION_CAP=50` |
 | Warm for a demo | `az containerapp update -n ca-docqa-api -g rg-docqa --min-replicas 1`; set back to `0` afterwards |
-| Add the Vercel origin | `--set-env-vars 'DOCQA_CORS_ORIGINS=["https://<app>.vercel.app"]'` (a JSON list) |
+| Allow a UI origin | See "Frontend (Vercel)" below |
 | Database refuses the app | The firewall allows Azure services (rule `AllowAllAzureServicesAndResourcesWithinAzureIps`), because `cae-docqa` reports no outbound IPs. Check the rule still exists: `az postgres flexible-server firewall-rule list -s psql-docqa-lang -g rg-docqa`. Re-running `infra/bootstrap.sh` restores it |
 | Take the API offline now | `az containerapp ingress disable -n ca-docqa-api -g rg-docqa`; `ingress enable --type external --target-port 8000` brings it back |
+
+## Frontend (Vercel)
+
+**Project** (once, in the Vercel dashboard): import `Moe2111/rag-doc-qa-langgraph`, framework Next.js, **Root Directory `frontend`**, Node.js 24.x. Under Git → Ignored Build Step, "only build if there are changes in `frontend`" saves builds on backend-only pushes. Environment variables for Production and Preview:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_DOCQA_API_URL` | `https://ca-docqa-api.mangoocean-f6ea863a.spaincentral.azurecontainerapps.io` (no trailing slash) |
+| `NEXT_PUBLIC_DOCQA_SAMPLE_WORKSPACE` | `dede8255-fc68-4aea-a810-0790fd93840a` |
+
+Both are inlined into the bundle at build time: changing one needs a redeploy, and neither may ever hold a secret. A Vercel build without the API URL fails on purpose (`next.config.ts`).
+
+**Allow the UI's origin on the API (CORS).** The browser calls the API directly, so each origin the UI is served from must be listed exactly: scheme and host, no trailing slash, no wildcards. Run in Git Bash (PowerShell mangles the JSON quotes):
+
+```sh
+az containerapp update -n ca-docqa-api -g rg-docqa --output none \
+  --set-env-vars 'DOCQA_CORS_ORIGINS=["https://<app>.vercel.app"]'
+API=https://ca-docqa-api.mangoocean-f6ea863a.spaincentral.azurecontainerapps.io
+curl -s $API/health    # malformed JSON in the setting crashes startup: check straight away
+curl -s -o /dev/null -D - -X OPTIONS -H "Origin: https://<app>.vercel.app" \
+  -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" \
+  $API/v1/workspaces/dede8255-fc68-4aea-a810-0790fd93840a/ask | grep -i '^HTTP\|^access-control-allow-origin'
+```
+
+Put the same `DOCQA_CORS_ORIGINS=[...]` line in `backend/.env`: re-running `infra/bootstrap.sh` sets the variable from its environment and falls back to `[]`, which would cut the UI off.
+
+**Previews** run on their own origins (`<project>-git-<branch>-<team>.vercel.app`). To try one against the live API, add its branch alias to the list for as long as you need it, then remove it. Otherwise check UI changes locally:
+
+```sh
+# backend/ (Git Bash): memory mode, a local sample workspace, CORS for the dev server
+DOCQA_ADAPTERS=memory LANGSMITH_TRACING=false DOCQA_ADMIN_KEY=local-dev-key \
+DOCQA_SAMPLE_WORKSPACE=11111111-1111-4111-8111-111111111111 \
+DOCQA_CORS_ORIGINS='["http://localhost:3000"]' \
+uv run uvicorn --factory docqa.wiring:app_from_env
+# frontend/: .env.local from .env.example with the API at http://localhost:8000 and the same sample ID
+npm ci && npm run dev    # open http://localhost:3000 (not 127.0.0.1: a different origin)
+```
+
+**Rollback:** Vercel → Deployments → pick the last good one → Instant Rollback.
+
+**Stuck on "Waking up the API" or "Couldn't reach the API":** open the browser console. A CORS error means the page's origin isn't in `DOCQA_CORS_ORIGINS`. Otherwise check `curl $API/health`: a cold start answers within a minute.

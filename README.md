@@ -53,7 +53,7 @@ score 57% on multi-part questions, which is the next thing to fix.
 
 ```mermaid
 flowchart TD
-    C[Client] -->|HTTPS JSON| S[server: FastAPI]
+    C[Next.js UI on Vercel, or any HTTP client] -->|HTTPS JSON| S[server: FastAPI]
     S --> L[library]
     S --> A[answering]
     S --> Q[quota]
@@ -136,6 +136,16 @@ With real keys in `backend/.env` (see the variables in
 [ARCHITECTURE.md](docs/ARCHITECTURE.md#tech-stack-and-configuration)) and `DOCQA_ADAPTERS=live`,
 the same command runs against Postgres, Voyage and Claude.
 
+The UI (`frontend/`, Next.js) runs against that local API. Allow its origin when starting the
+backend, then:
+
+```sh
+# backend/:  add DOCQA_CORS_ORIGINS='["http://localhost:3000"]' to the uvicorn command above
+cd frontend
+cp .env.example .env.local     # NEXT_PUBLIC_DOCQA_API_URL=http://localhost:8000
+npm ci && npm run dev          # http://localhost:3000
+```
+
 ## Tests and gates
 
 ```sh
@@ -144,12 +154,17 @@ uv run ruff format --check . && uv run ruff check .
 uv run pyright                 # strict
 uv run lint-imports            # module layers; only wiring reads settings
 uv run pytest -W error         # Postgres contract tests need DOCQA_TEST_DATABASE_URL
+
+cd frontend
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 Unit tests run offline against the memory adapters and scripted models, so refusal routing and
 citation checks are proven without a model. The Postgres adapter runs the same contract suite
 against a real pgvector container in CI, including workspace isolation. Evals
-(`backend/evals/`) are run by hand because they spend credit.
+(`backend/evals/`) are run by hand because they spend credit. The UI's API client (error codes,
+the cold-start wake-up, not resending a question after a failure) and its citation rendering have
+vitest tests.
 
 ## Design decisions
 
@@ -179,7 +194,8 @@ The full design is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); operations
 - **No OCR**: image-only PDFs are rejected. **No streaming**: answers arrive whole.
 - **The database** accepts traffic from Azure services generally, behind TLS and a strong
   password. Fine for a demo with public documents; private networking is phase 2.
-- **The UI** is not ported yet; the API is usable with any HTTP client.
+- **Your workspace lives in this browser.** The UI keeps its ID in local storage: clearing it
+  loses access, while the documents stay on the server. Conversations aren't kept across reloads.
 
 ## Repo layout
 
@@ -189,5 +205,6 @@ backend/tests/        unit tests and the Postgres contract suite
 backend/evals/        golden-set runner, scoring, judges, v1 baseline
 evals/                corpus PDFs, golden.jsonl, results, RESULTS.md
 docs/                 ARCHITECTURE, ADRs, GLOSSARY, CODING_STANDARDS, RUNBOOK
+frontend/             Next.js UI: page, components, typed API client
 infra/                Azure bootstrap
 ```

@@ -498,6 +498,6 @@ LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables.
 
 - [ ] Live API with the sample workspace preloaded
 - [x] `RESULTS.md` with v2 and v1 baselines (Nov 30)
-- [ ] README: pitch, diagrams, eval table, ADRs, honest limitations, local run instructions
-- [ ] Green CI badge
+- [x] README: pitch, diagrams, eval table, ADRs, honest limitations, local run instructions (Nov 30)
+- [x] Green CI badge (in the README)
 - [ ] After Nov 28: frontend live on Vercel (if cut), a 60–90 s demo video, cross-links between the v1 and v2 READMEs

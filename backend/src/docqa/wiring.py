@@ -22,7 +22,7 @@ from pydantic import SecretStr
 
 from docqa.answering import Answerer, ClaudeModels, Grade, Models, OfflineModels
 from docqa.corpus import ChunkStore, Corpus, MemoryChunkStore, PostgresChunkStore
-from docqa.domain import Answer, Citation, Passage, WorkspaceId
+from docqa.domain import Answer, Passage, WorkspaceId
 from docqa.library import BlobStore, Library, MemoryBlobStore, S3BlobStore
 from docqa.quota import MemoryQuotaStore, PostgresQuotaStore, Quota, QuotaStore
 from docqa.server import Services, configure_logging, create_app
@@ -85,13 +85,17 @@ def build_models(settings: Settings) -> ClaudeModels:
     return ClaudeModels(writer=writer, small=small)
 
 
-# Our types in the answer graph's state, which checkpoints store (ADR-0009). Listed
-# explicitly: LangGraph only warns about unlisted types today and will refuse them in a
-# future release, which would break every follow-up.
-CHECKPOINT_TYPES: tuple[type, ...] = (Answer, Citation, Grade, Passage)
+# The Pydantic types at the top level of the answer graph's state, which checkpoints
+# store (ADR-0009). Nested models (Answer's Citations) are rebuilt by validation and
+# need no entry. With an explicit list, reviving a checkpoint imports only these
+# classes, and LangGraph stops warning that its permissive default will be locked down.
+# An unlisted type would come back as a plain dict. A test keeps this list in step
+# with AnswerState.
+CHECKPOINT_TYPES: tuple[type, ...] = (Answer, Grade, Passage)
 
 
 def checkpoint_serde() -> JsonPlusSerializer:
+    """The serializer for every checkpointer: production, memory mode and tests."""
     return JsonPlusSerializer(allowed_msgpack_modules=CHECKPOINT_TYPES)
 
 

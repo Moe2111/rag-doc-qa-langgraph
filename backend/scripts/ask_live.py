@@ -18,7 +18,7 @@ from docqa.corpus import Corpus, MemoryChunkStore
 from docqa.domain import AskRequest, Upload, WorkspaceId
 from docqa.library import Library, MemoryBlobStore
 from docqa.settings import Settings
-from docqa.wiring import build_embeddings, build_models, configure_tracing
+from docqa.wiring import build_embeddings, build_models, checkpoint_serde, configure_tracing
 
 
 def main() -> None:
@@ -40,7 +40,7 @@ def main() -> None:
     answerer = Answerer(
         corpus,
         build_models(settings),
-        InMemorySaver(),
+        InMemorySaver(serde=checkpoint_serde()),
         top_k=settings.docqa_top_k,
         max_rewrites=settings.docqa_max_rewrites,
     )

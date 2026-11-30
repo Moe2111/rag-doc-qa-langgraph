@@ -14,6 +14,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from docqa.answering import REFUSAL, Answerer, ClaudeModels, Grade, ThreadNotFound
 from docqa.corpus import Corpus, MemoryChunkStore
 from docqa.domain import AskRequest, Chunk, DocumentId, DocumentInfo, Passage, WorkspaceId
+from docqa.wiring import checkpoint_serde
 from tests.fakes import ScriptedModels
 
 WS = WorkspaceId("3f0c1b9e-6a51-4d4e-9a57-0c0d8f6f2a11")
@@ -43,7 +44,9 @@ def _corpus(*docs: tuple[WorkspaceId, str, int]) -> Corpus:
 
 
 def _answerer(models: ScriptedModels, corpus: Corpus | None = None) -> Answerer:
-    return Answerer(corpus or _corpus((WS, "policy", 4)), models, InMemorySaver())
+    return Answerer(
+        corpus or _corpus((WS, "policy", 4)), models, InMemorySaver(serde=checkpoint_serde())
+    )
 
 
 def _ask(question: str = "What is GV.OC?", **kwargs: object) -> AskRequest:

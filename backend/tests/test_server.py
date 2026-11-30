@@ -20,7 +20,7 @@ from docqa.library import Library, MemoryBlobStore
 from docqa.quota import MemoryQuotaStore, Quota
 from docqa.server import Services, configure_logging, create_app
 from docqa.settings import Settings
-from docqa.wiring import build_services
+from docqa.wiring import build_services, checkpoint_serde
 
 WS = "3f0c1b9e-6a51-4d4e-9a57-0c0d8f6f2a11"
 SAMPLE_WS = "9b2d7c41-1e0f-4f7a-8b3c-5d6e7f8a9b0c"
@@ -66,7 +66,7 @@ def _services(
 ) -> Services:
     corpus = Corpus(MemoryChunkStore(), DeterministicFakeEmbedding(size=16))
     library = Library(corpus, MemoryBlobStore(), max_bytes=max_bytes, max_documents=max_documents)
-    answerer = Answerer(corpus, models or OfflineModels(), InMemorySaver())
+    answerer = Answerer(corpus, models or OfflineModels(), InMemorySaver(serde=checkpoint_serde()))
     return Services(
         version="test",
         library=library,

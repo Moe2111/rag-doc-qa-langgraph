@@ -1,38 +1,42 @@
 # Eval results
 
 The golden set (`evals/golden.jsonl`, 40 questions over the three PDFs in `evals/corpus/`)
-run against v2 and against v1 (`rag-doc-qa@8db1204`), both scored by the same code and the
-same `claude-sonnet-5-5` judge. See ARCHITECTURE.md, "Evals", for what each metric means.
+run against v2 and against v1 (`rag-doc-qa@8db1204`), both scored with the same metrics and
+the same `claude-sonnet-5-5` judge (v1 through an adapter, `backend/evals/v1.py`, described
+below). See ARCHITECTURE.md, "Evals", for what each metric means.
 
 ## v2 vs v1 (2026-11-30)
 
 | Metric | v2 | v1 |
 |---|---|---|
-| Refusal precision | **87%** | 76% |
-| Refusal recall | 100% | 100% |
-| Answered rate (answerable) | **93%** | 85% |
-| Correctness | **78%** | 67% |
+| Refusal precision | **87%** | 81% |
+| Refusal recall | 100% | 100% (69% by its own refusal sentence alone) |
+| Answered rate (answerable) | **93%** | 89% |
+| Correctness | **78%** | 70% |
 | Faithfulness (full cited passages) | 100% | n/a (no markers) |
 | Citation accuracy, page | 90% | n/a (no pages) |
-| Citation accuracy, document | **100%** | 96% |
-| Latency p50 / p95 | 5.2 s / **7.2 s** | **3.3 s** / 9.1 s |
+| Citation accuracy, document | 100% | 96% |
+| Latency p50 / p95 | 5.2 s / **7.2 s** | **3.4 s** / 9.9 s |
 
 | Category (handled right) | n | v2 | v1 |
 |---|---|---|---|
 | single | 12 | 83% | 83% |
 | multi | 7 | 57% | 57% |
-| follow_up | 5 | **80%** | 20% |
+| follow_up | 5 | **80%** | 40% |
 | filtered | 5 | 100% | 100% |
 | unanswerable_known | 6 | 100% | 100% |
 | unanswerable_obscure | 5 | 100% | 100% |
 
-- **Follow-ups are the clearest win** (80% vs 20%): v1 has no conversation memory, so "How
-  can the second one be mitigated?" reaches it with no referent. That was the limit v2 was
-  built to fix.
-- **Fewer false refusals** (2 vs 4 answerable questions refused) and higher correctness. Both
-  systems refused every unanswerable question.
+- **Follow-ups are the clearest win** (80% vs 40%): v1 has no conversation memory, so "How can
+  the second one be mitigated?" reaches it with no referent. That was the limit v2 was built to fix.
+- **Fewer false refusals** (2 vs 3 answerable questions refused) and higher correctness. Both
+  systems declined every unanswerable question, but v1 often does it in free text around a
+  partial answer: by its own refusal sentence alone it declined 9 of 13. v2 always returns the
+  fixed sentence with `refused: true`, so a client can tell a refusal from an answer.
 - **v2 can be checked**: every answer was judged faithful to its full cited passages and 90% of
   citations land on a golden page. v1 names files in prose, so neither can be measured for it.
+  Document-level accuracy is not like for like: v2 counts every marker, v1 each document once
+  per answer.
 - **v1 is faster at the median** (one model call against v2's grader, writer and checks); v2
   has the tighter tail.
 - **Multi-part questions are the shared weak spot** (57% for both): the fix belongs in
@@ -100,27 +104,28 @@ Takeaways:
 - LangGraph warned that it deserialized unregistered types (`Grade`, `Answer`, `Passage`) from
   the checkpoint on follow-ups, and that a future version will block this. They need to go
   into `allowed_msgpack_modules` before a LangGraph upgrade, or follow-ups will break.
-- The v1 baseline is not run yet; its comparison will use document-level citation accuracy.
 
-## v1 baseline, run 2026-11-30 (`results/v1-20261130T132723Z.json`)
+## v1 baseline, run 2026-11-30 (`results/v1-20261130T134331Z.json`)
 
-Setup: `rag-doc-qa@8db1204` unchanged (`claude-sonnet-5` writer, `voyage-3-lite` 512, top-k 4,
-1,500-character chunks), driven through its own `lib/` functions by `evals/v1/run_v1.mts`
-against a dedicated Pinecone index (`docqa-v1-eval`, 208 chunks), not the live demo's. S3 is
-skipped; v1 never reads it to answer. Scored by `backend/evals/v1.py`.
+Setup: `rag-doc-qa@8db1204` unchanged (clean checkout; `claude-sonnet-5` writer,
+`voyage-3-lite` 512, top-k 4, 1,500-character chunks), driven through its own `lib/`
+functions by `evals/v1/run_v1.mts` against a dedicated Pinecone index (`docqa-v1-eval`, 208
+vectors), not the live demo's. The commit, index and vector count are in the run's header.
+S3 is skipped; v1 never reads it to answer. Run and scored with `backend/evals/v1.py`.
 
 How v1 is scored where it differs from v2:
 
-- **Refusals:** v1 often wraps "I don't know based on the documents provided" in explanation.
-  An answer counts as a refusal when it opens with that sentence, or is short and contains it,
-  or the judge finds it declines the question. Without the judge check, four declines that
-  explain what the documents do cover would count as answers. v2 needs no such check: it
-  returns the fixed sentence with `refused: true`.
-- **Citations:** the corpus file names an answer mentions, document level only.
+- **Refusals:** v1 is told to say "you don't know based on the documents provided", and often
+  wraps that in explanation of what the documents do cover. The judge decides whether each
+  answer declines the question. It turned 6 answers the sentence rule would have counted as
+  answers into declines (4 unanswerable, 2 answerable) and none the other way; by the sentence
+  rule alone, refusal recall would be 69%.
+- **Citations:** the documents an answer names (corpus file names, or any other
+  `(source: X)`, scored as a miss), each once per answer, document level only.
 - **Follow-ups:** asked on their own, as a v1 user would have had to.
-- **Tokens:** not recorded; v1's `answerQuestion` does not return usage. The judge used 48k.
+- **Tokens:** not recorded; v1's `answerQuestion` does not return usage. The judge used 54k.
 
-v1's misses on answerable questions: refused `csf-gv-sc-04`, `rmf-risk-definition`,
-`rmf-go-no-go` and `follow-agency-permissions`; incomplete on `owasp-system-prompt-leakage`
-and `owasp-poisoning-entries`; and three follow-ups answered without the earlier turn
-(`follow-tiers-realtime`, `follow-gv-sc-category`, `follow-rmf-minor-versions`).
+v1's misses on answerable questions: refused `csf-gv-sc-04`, `rmf-risk-definition` and
+`rmf-go-no-go`; incomplete on `owasp-system-prompt-leakage` and `owasp-poisoning-entries`; and
+three follow-ups answered without the earlier turn (`follow-agency-permissions`,
+`follow-tiers-realtime`, `follow-gv-sc-category`).

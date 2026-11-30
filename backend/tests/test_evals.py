@@ -12,7 +12,7 @@ from evals.golden import GoldenItem, Source, load_golden
 from evals.judges import CitedPassage, Judge, Verdict
 from evals.run import full_passage, run_items, select
 from evals.scoring import CitedPage, Result, citations_correct, summarize
-from evals.v1 import cited_documents, is_refusal
+from evals.v1 import cited_documents, is_refusal, judge_result
 
 WS = WorkspaceId("00000000-0000-4000-8000-000000000001")
 LONG_TEXT = "The lighthouse keeper logged every storm. " * 40
@@ -194,3 +194,28 @@ def test_v1_citations_are_the_corpus_documents_the_answer_names() -> None:
     cited = cited_documents("Per b.pdf and a.pdf (also b.pdf).", names)
 
     assert cited == [CitedPage(document="b.pdf", page=None), CitedPage(document="a.pdf", page=None)]
+
+
+def test_v1_citations_count_unknown_source_tags_as_documents() -> None:
+    cited = cited_documents("Yes (source: a.pdf). Also (source: unknown, x.txt).", {"a.pdf"})
+
+    assert [c.document for c in cited] == ["a.pdf", "unknown", "x.txt"]
+
+
+class SilentJudge(Judge):
+    """Gives no verdict on anything."""
+
+    def __init__(self) -> None:
+        pass
+
+    def declined(self, question: str, answer: str) -> Verdict | None:
+        return None
+
+
+def test_v1_answer_without_a_refusal_verdict_is_an_error_not_an_answer() -> None:
+    golden = item("r1", "refuse")
+    phrase = result("r1", "refuse", refused=False, text="Article 17 is the right to erasure.")
+
+    judged = judge_result(SilentJudge(), golden, {"r1": golden}, phrase, {"a.txt"})
+
+    assert judged.error == "refusal not judged: no parseable verdict"
